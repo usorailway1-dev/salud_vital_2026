@@ -279,16 +279,21 @@ build:  npm run build
 start:  npm run start:railway
 ```
 
-`start:railway` encadena tres cosas en orden:
+`start:railway` encadena cuatro cosas en orden:
 
-1. `prisma migrate deploy` — aplica las migraciones. Va en el arranque y no en
+1. `node scripts/check-env.mjs` — se detiene si falta `DATABASE_URL` o
+   `APP_SECRET`, y avisa si las rutas apuntan al disco del contenedor en vez
+   del volumen. Va primero a propósito: sin él, `migrate deploy` crearía una
+   base nueva en el disco efímero y la app arrancaría "bien", vacía, para
+   borrarse en el siguiente despliegue.
+2. `prisma migrate deploy` — aplica las migraciones. Va en el arranque y no en
    el build porque el volumen **solo está montado en tiempo de ejecución**.
-2. `tsx prisma/seed-if-empty.ts` — carga el escenario de demostración **solo si
+3. `tsx prisma/seed-if-empty.ts` — carga el escenario de demostración **solo si
    la base está vacía**. Es idempotente a propósito: el contenedor se reinicia
    por cosas que no son un despliegue, y `prisma/seed.ts` empieza borrando
    todas las tablas, así que llamarlo sin comprobar tiraría lo que el cliente
    hubiera capturado.
-3. `next start`.
+4. `next start`.
 
 ### 5. Después del primer despliegue
 
