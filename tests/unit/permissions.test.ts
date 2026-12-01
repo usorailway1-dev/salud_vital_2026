@@ -1,0 +1,224 @@
+import { describe, expect, it } from "vitest";
+import {
+  can,
+  grantIsActive,
+  type Actor,
+  type ClinicalResource,
+  type ReferralGrant,
+} from "@/lib/permissions";
+
+/**
+ * Reglas de acceso clínico (spec §4.2) y criterio de aceptación §17.8:
+ * un fisioterapeuta no puede leer el expediente de Psicología ni el de
+ * Nutrición sin una referencia vigente.
+ */
+
+const fisio: Actor = {
+  id: "u-andres",
+  roles: ["PROFESSIONAL"],
+  patientId: null,
+  professional: { id: "pro-andres", specialty: "FISIO" },
+};
+
+const nutri: Actor = {
+  id: "u-paula",
+  roles: ["PROFESSIONAL"],
+  patientId: null,
+  professional: { id: "pro-paula", specialty: "NUTRI" },
+};
+
+const recepcion: Actor = {
+  id: "u-dani",
+  roles: ["RECEPTION"],
+  patientId: null,
+  professional: null,
+};
+
+const direccion: Actor = {
+  id: "u-bea",
+  roles: ["DIRECTOR"],
+  patientId: null,
+  professional: null,
+};
+
+const paciente: Actor = {
+  id: "u-mariana",
+  roles: ["PATIENT"],
+  patientId: "pac-1",
+  professional: null,
+};
+
+function clinical(
+  overrides: Partial<ClinicalResource> = {},
+): ClinicalResource {
+  return {
+    type: "clinical",
+    patientId: "pac-1",
+    specialty: "FISIO",
+    hasCareRelationship: true,
+    grants: [],
+    ...overrides,
+  };
+}
+
+function grant(overrides: Partial<ReferralGrant> = {}): ReferralGrant {
+  return {
+    id: "ref-1",
+    status: "ACCEPTED",
+    toProfessionalId: "pro-paula",
+    toSpecialty: "NUTRI",
+    fromSpecialty: "FISIO",
+    sharedItemKinds: ["DIAGNOSIS", "PROGRESS_NOTES"],
+    expiresAt: new Date(Date.now() + 86_400_000),
+    ...overrides,
+  };
+}
+
+describe("can() · expediente propio", () => {
+  it("permite acceso completo a su especialidad cuando hay relación de atención", () => {
+    expect(can(fisio, "clinical:read", clinical()).allowed).toBe(true);
+    expect(can(fisio, "clinical:write", clinical()).allowed).toBe(true);
+    expect(can(fisio, "clinical:sign", clinical()).allowed).toBe(true);
+  });
+
+  it("niega si no hay relación de atención con el paciente", () => {
+    const decision = can(
+      fisio,
+      "clinical:read",
+      clinical({ hasCareRelationship: false }),
+    );
+    expect(decision.allowed).toBe(false);
+    expect(decision.reason).toMatch(/relación de atención/i);
+  });
+});
+
+describe("can() · otras especialidades", () => {
+  it("niega Nutrición a un fisioterapeuta sin referencia", () => {
+    const decision = can(fisio, "clinical:read", clinical({ specialty: "NUTRI" }));
+    expect(decision.allowed).toBe(false);
+    expect(decision.reason).toContain("Envía una referencia interna");
+  });
+
+  it("niega Psicología SIEMPRE, incluso con una referencia que la incluyera", () => {
+    const decision = can(
+      fisio,
+      "clinical:read",
+      clinical({
+        specialty: "PSICO",
+        grants: [
+          grant({
+            fromSpecialty: "PSICO",
+            toSpecialty: "FISIO",
+            toProfessionalId: "pro-andres",
+          }),
+        ],
+      }),
+    );
+    expect(decision.allowed).toBe(false);
+    expect(decision.reason).toContain("notas de Psicología están protegidas");
+  });
+
+  it("permite lectura con referencia vigente, y solo lectura", () => {
+    const resource = clinical({
+      specialty: "FISIO",
+      grants: [grant()],
+    });
+    const read = can(nutri, "clinical:read", resource);
+    expect(read.allowed).toBe(true);
+    expect(read.readOnly).toBe(true);
+    expect(read.viaReferralId).toBe("ref-1");
+
+    expect(can(nutri, "clinical:write", resource).allowed).toBe(false);
+  });
+
+  it("niega si la referencia venció", () => {
+    const resource = clinical({
+      specialty: "FISIO",
+      grants: [grant({ expiresAt: new Date(Date.now() - 1000) })],
+    });
+    expect(can(nutri, "clinical:read", resource).allowed).toBe(false);
+  });
+
+  it("niega si la referencia fue revocada o aún espera al paciente", () => {
+    for (const status of ["REVOKED", "AWAITING_PATIENT", "DECLINED", "EXPIRED"] as const) {
+      const resource = clinical({
+        specialty: "FISIO",
+        grants: [grant({ status })],
+      });
+      expect(can(nutri, "clinical:read", resource).allowed).toBe(false);
+    }
+  });
+
+  it("limita el acceso a los elementos elegidos en la referencia", () => {
+    const resource = clinical({
+      specialty: "FISIO",
+      grants: [grant({ sharedItemKinds: ["DIAGNOSIS"] })],
+    });
+    expect(
+      can(nutri, "clinical:read", { ...resource, itemKind: "DIAGNOSIS" }).allowed,
+    ).toBe(true);
+    expect(
+      can(nutri, "clinical:read", { ...resource, itemKind: "PHOTOS" }).allowed,
+    ).toBe(false);
+  });
+
+  it("niega si la referencia apunta a otro profesional de la misma área", () => {
+    const resource = clinical({
+      specialty: "FISIO",
+      grants: [grant({ toProfessionalId: "pro-diego" })],
+    });
+    expect(can(nutri, "clinical:read", resource).allowed).toBe(false);
+  });
+});
+
+describe("can() · roles administrativos (regla 7)", () => {
+  it("recepción y dirección nunca ven contenido clínico", () => {
+    for (const actor of [recepcion, direccion]) {
+      const decision = can(actor, "clinical:read", clinical());
+      expect(decision.allowed).toBe(false);
+      expect(decision.reason).toMatch(/administrativos/i);
+    }
+  });
+
+  it("dirección ve finanzas; recepción no", () => {
+    expect(
+      can(direccion, "admin:read", { type: "admin", area: "finanzas" }).allowed,
+    ).toBe(true);
+    expect(
+      can(recepcion, "admin:read", { type: "admin", area: "finanzas" }).allowed,
+    ).toBe(false);
+  });
+
+  it("solo SUPERADMIN entra a configuración", () => {
+    expect(
+      can(direccion, "admin:read", { type: "admin", area: "configuracion" })
+        .allowed,
+    ).toBe(false);
+    expect(
+      can(
+        { ...direccion, roles: ["SUPERADMIN"] },
+        "admin:read",
+        { type: "admin", area: "configuracion" },
+      ).allowed,
+    ).toBe(true);
+  });
+});
+
+describe("can() · paciente", () => {
+  it("lee su expediente pero no lo modifica", () => {
+    expect(can(paciente, "clinical:read", clinical()).allowed).toBe(true);
+    expect(can(paciente, "clinical:write", clinical()).allowed).toBe(false);
+  });
+
+  it("no lee el expediente de otro paciente", () => {
+    expect(
+      can(paciente, "clinical:read", clinical({ patientId: "pac-2" })).allowed,
+    ).toBe(false);
+  });
+});
+
+describe("grantIsActive", () => {
+  it("acepta 'hasta el alta' (sin fecha de vencimiento)", () => {
+    expect(grantIsActive(grant({ expiresAt: null }))).toBe(true);
+  });
+});

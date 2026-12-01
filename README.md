@@ -1,36 +1,318 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Salud Vital · Plataforma clínica
 
-## Getting Started
+Aplicación web funcional construida a partir del prototipo navegable
+*"Salud Vital – Prototipo de plataforma clínica"* y de su especificación
+[`../SALUD_VITAL_SPEC.md`](../SALUD_VITAL_SPEC.md).
 
-First, run the development server:
+Tres entradas independientes sobre un **expediente clínico aislado por
+especialidad**:
+
+| Entrada | Ruta | Usuarios |
+|---|---|---|
+| App del paciente | `/app` | Pacientes (móvil primero, instalable como PWA) |
+| Portal profesional | `/pro` | Fisioterapeutas, nutriólogos, psicólogos, médicos |
+| Panel administrativo | `/admin` | Dirección, recepción, marketing, farmacia, laboratorio |
+
+Toda la interfaz está en español de México, la moneda es MXN y la zona horaria
+es configurable (`America/Mexico_City` por defecto).
+
+---
+
+## Arranque rápido
+
+Requisitos: **Node.js 20 o superior**. No hace falta Docker ni base de datos
+externa.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npx prisma migrate dev     # crea dev.db y aplica las migraciones
+npm run seed               # carga el escenario de demostración
+npm run dev                # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### Cuentas de demostración
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Todas usan la contraseña **`SaludVital2026`**. En desarrollo, la pantalla de
+inicio de sesión incluye un desplegable que las llena por ti.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Rol | Correo |
+|---|---|
+| Paciente (Mariana López Herrera, PAC-00482) | `mariana@example.com` |
+| Fisioterapeuta (Lic. Andrés Rivas) | `andres.rivas@saludvital.mx` |
+| Nutrióloga (Lic. Paula Medina) | `paula.medina@saludvital.mx` |
+| Psicóloga (Mtra. Laura Castillo) | `laura.castillo@saludvital.mx` |
+| Médico (Dr. Jorge Salinas) | `jorge.salinas@saludvital.mx` |
+| Ortopedista (Dr. Ricardo Paz) | `ricardo.paz@saludvital.mx` |
+| Recepción (Daniela Ortiz) | `recepcion@saludvital.mx` |
+| Dirección (Beatriz Campos) | `direccion@saludvital.mx` |
+| Marketing (Hugo Benítez) | `marketing@saludvital.mx` |
+| Farmacia (Rosa Villalobos) | `farmacia@saludvital.mx` |
+| Laboratorio (Víctor Juárez) | `laboratorio@saludvital.mx` |
+| Superadministración (único acceso a Usuarios y catálogos) | `admin@saludvital.mx` |
 
-## Learn More
+> Todos los nombres y cifras son ficticios y existen solo como datos de
+> demostración.
 
-To learn more about Next.js, take a look at the following resources:
+### Comandos
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Comando | Qué hace |
+|---|---|
+| `npm run dev` | Servidor de desarrollo |
+| `npm run build` / `npm start` | Compilación y arranque de producción |
+| `npm run seed` | Recarga el escenario de demostración (borra y vuelve a crear) |
+| `npm run db:migrate` | Crea y aplica una migración |
+| `npm run db:reset` | Reinicia la base de datos y vuelve a sembrar |
+| `npm run db:studio` | Prisma Studio |
+| `npm test` | 66 pruebas unitarias y de integración (Vitest) |
+| `npm run e2e` | 106 pruebas de extremo a extremo (Playwright) |
+| `npm run typecheck` | `tsc --noEmit` |
+| `npm run lint` | ESLint |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Además, `node scripts/captura.mjs <correo> <ruta>…` guarda capturas de
+pantalla en `capturas/` contra el servidor de desarrollo, para revisar a ojo
+una pantalla sin recorrerla a mano. Admite `"/ruta>Texto del enlace#Pestaña"`.
 
-## Deploy on Vercel
+---
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Stack
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Next.js 16** (App Router) + **React 19** + TypeScript estricto
+- **Tailwind CSS v4** con los tokens del prototipo en `src/app/globals.css`
+- **Prisma 7 + SQLite** (adaptador `better-sqlite3`)
+- Autenticación propia con sesiones en base de datos y **argon2**
+- **Zod** en todos los formularios y endpoints
+- **SSE** sobre un bus de eventos en proceso para el tiempo real
+- **@react-pdf/renderer** para recetas, indicaciones, resultados y comprobantes
+- **qrcode** para generar y **html5-qrcode** para leer el QR de llegada
+- Gráficas SVG propias, sin dependencias
+- **Vitest** y **Playwright** para pruebas
+
+Las decisiones de stack que se desvían de la spec (PostgreSQL, Auth.js,
+`pg-boss`, MinIO) están justificadas con su ruta de salida en
+[`DECISIONES.md`](DECISIONES.md).
+
+---
+
+## Cómo está organizado
+
+```
+prisma/
+  schema.prisma          modelo de datos (spec §5)
+  seed.ts                escenario de demostración (spec §15)
+src/
+  app/
+    (auth)/              login, registro, recuperar
+    (app)/app/           app del paciente
+    (pro)/pro/           portal profesional
+    (admin)/admin/       panel administrativo
+    api/
+      events/            canal SSE por usuario
+      archivos/          descarga con URL firmada
+      documentos/        PDFs generados al vuelo
+      lab/results/       publicación de resultados por API
+  components/
+    ui/                  librería del sistema de diseño (spec §3.4)
+    app/ pro/ admin/     componentes por entrada
+  lib/
+    enums.ts             enumerados y etiquetas en español
+    permissions.ts       can(user, action, resource) — puro y probado
+    access.ts            resolución de permisos contra la base de datos
+    scheduling.ts        disponibilidad y máquina de estados
+    policies.ts          cancelación, vigencias, costos
+    auth.ts crypto.ts audit.ts events.ts notify.ts payments.ts storage.ts format.ts
+  server/
+    actions/             server actions por dominio
+    queries/             cargadores de datos por pantalla
+    pdf/                 documentos PDF
+    jobs.ts              tareas programadas
+tests/
+  unit/            can(), disponibilidad, políticas, máquinas de estado
+  integration/     doble reserva bajo concurrencia
+  e2e/             los flujos de aceptación de la spec §17
+```
+
+### Pruebas
+
+```bash
+npm test          # Vitest
+npm run e2e       # Playwright (crea y siembra e2e.db aparte)
+```
+
+Las pruebas de extremo a extremo levantan su propio servidor en el puerto 3100
+con una base de datos desechable, así que **no tocan tus datos de desarrollo**.
+Next no permite dos servidores de desarrollo sobre la misma carpeta: detén
+`npm run dev` antes de correrlas.
+
+### Modelo de permisos
+
+La autorización vive en `src/lib/permissions.ts` como una **función pura**
+`can(actor, action, resource)`, con los hechos ya resueltos. `src/lib/access.ts`
+es quien consulta la base de datos y la invoca. Se aplica en *server actions* y
+rutas de API, **nunca solo en el cliente**.
+
+Las cuatro reglas que no se negocian (spec §4.2):
+
+1. Un profesional solo tiene acceso completo al expediente de **su**
+   especialidad, y solo de pacientes con los que tiene relación de atención.
+2. El acceso a otra área requiere una **referencia interna vigente autorizada
+   por el paciente**, es de solo lectura y se limita a los elementos elegidos.
+3. **Las notas de Psicología nunca se comparten**, bajo ninguna circunstancia.
+4. Los roles administrativos **nunca** ven contenido clínico.
+
+Cada lectura de información compartida deja un registro en `AccessLog`.
+
+---
+
+## Integraciones
+
+Todas están detrás de un adaptador con implementación simulada por defecto, de
+modo que el proyecto arranca sin cuentas de terceros.
+
+| Integración | Por defecto | Cómo activar la real |
+|---|---|---|
+| Pagos | `MockPaymentProvider` | `PAYMENT_PROVIDER=stripe` + llaves (adaptador pendiente) |
+| Correo | Consola | `MAIL_DRIVER=smtp` + `SMTP_URL` |
+| WhatsApp | Simulado en consola | Implementar `WhatsAppAdapter` |
+| Web push | Solo registra | `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` |
+| Archivos | Disco local (`./storage`) | Implementar `StorageAdapter` con S3 |
+
+**Prueba de pago rechazado:** usa el CVV `000`, tanto en el paso 3 de
+Agendar como al confirmar un pedido de farmacia.
+
+### Publicar resultados de laboratorio por API
+
+```bash
+curl -X POST http://localhost:3000/api/lab/results \
+  -H "x-api-key: $LAB_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "patientFolio": "PAC-00482",
+    "studyName": "Perfil tiroideo",
+    "values": [
+      { "analyte": "TSH", "value": "2.1", "unit": "µUI/mL", "refRange": "0.4 – 4.0" }
+    ]
+  }'
+```
+
+Si se omite `flag`, se deduce del rango de referencia. Al publicarse, el
+paciente recibe la notificación y el estudio aparece como **NUEVO** en su app.
+
+---
+
+## Recursos gráficos pendientes
+
+`public/brand/isotipo.svg` y `public/brand/logo.svg` son **marcadores de
+posición**: hay que reemplazarlos por el isotipo vertical y el logotipo
+horizontal oficiales de Salud Vital. Faltan también `icon-192.png` e
+`icon-512.png` que referencia el manifiesto de la PWA.
+
+---
+
+## Alcance
+
+Esta entrega cubre las **Fases 0, 1 y 2** completas del plan de la spec (§16):
+**Fisioterapia** (§7.5), **Nutrición** (§7.6 y §8.2, con el criterio de
+aceptación §17.5 cubierto de punta a punta), el **chat en tiempo real**
+(§7.11 y §8.1), **Psicología** (§7.7 y §8.2: ánimo, buzón y respiración
+4-7-8), **Laboratorio** (§7.10 y §9.7, criterio §17.10) y **Farmacia**
+(§7.9 y §9.6: catálogo, carrito, pick-up con QR, envío a domicilio,
+solicitudes especiales e inventario, criterio §17.6).
+
+De la **Fase 3** está hecho **Marketing** (§9.4: promociones segmentadas con
+vista previa en vivo, calendario con vistas y clics, pausar y duplicar;
+criterio §17.9) y **Usuarios y catálogos** (§9.8: personal y roles,
+profesionales con su agenda, servicios y precios, sucursales y espacios,
+catálogo de ejercicios, y las políticas de la clínica —ventana de cancelación,
+vigencias y envío de farmacia— ahora editables desde el panel).
+
+Queda pendiente un punto de §9.8: las **plantillas de notificación**. El texto
+de cada aviso se compone hoy donde ocurre el hecho y volverlo editable es un
+rediseño, no un formulario más; está explicado en `DECISIONES.md`.
+
+El detalle está al final de [`DECISIONES.md`](DECISIONES.md).
+
+---
+
+## Despliegue en Railway
+
+La app corre en **una sola instancia** con SQLite y archivos en disco, así que
+el despliegue necesita un **volumen**: el disco del contenedor de Railway se
+borra en cada despliegue y sin él se perderían la base y todo lo que suban los
+pacientes (fotos del diario, adjuntos del chat, videos de ejercicios).
+
+### 1. Volumen
+
+Crea un volumen en el servicio y móntalo en **`/data`**.
+
+### 2. Variables de entorno
+
+Toma [`.env.example`](.env.example) como base y cambia estas cuatro:
+
+| Variable | Valor |
+|---|---|
+| `DATABASE_URL` | `file:/data/prod.db` |
+| `STORAGE_LOCAL_DIR` | `/data/storage` |
+| `APP_SECRET` | uno nuevo: `openssl rand -base64 48` |
+| `LAB_API_KEY` | uno nuevo, si vas a usar el endpoint de laboratorio |
+
+`PORT` lo inyecta Railway y Next lo respeta solo. No definas `NODE_ENV`:
+Railway ya lo pone en `production`, y de ahí depende que la cookie de sesión
+salga con `Secure`.
+
+> `APP_SECRET` firma las sesiones, los QR de llegada y las URLs de archivos.
+> Si lo cambias después, se invalidan todas las sesiones abiertas y los QR en
+> circulación.
+
+### 3. Build y arranque
+
+Ya están en [`railway.json`](railway.json); Railway los toma solos:
+
+```
+build:  npm run build
+start:  npm run start:railway
+```
+
+`start:railway` encadena tres cosas en orden:
+
+1. `prisma migrate deploy` — aplica las migraciones. Va en el arranque y no en
+   el build porque el volumen **solo está montado en tiempo de ejecución**.
+2. `tsx prisma/seed-if-empty.ts` — carga el escenario de demostración **solo si
+   la base está vacía**. Es idempotente a propósito: el contenedor se reinicia
+   por cosas que no son un despliegue, y `prisma/seed.ts` empieza borrando
+   todas las tablas, así que llamarlo sin comprobar tiraría lo que el cliente
+   hubiera capturado.
+3. `next start`.
+
+### 4. Después del primer despliegue
+
+Entra con `admin@saludvital.mx` / `SaludVital2026` y **cambia las contraseñas
+de demostración** desde Usuarios y catálogos → Usuarios. Son públicas: están en
+este README.
+
+### Notas
+
+- **Una sola réplica.** `railway.json` fija `numReplicas: 1`. El bus de eventos
+  del tiempo real vive en memoria del proceso y SQLite es un archivo único: con
+  dos réplicas, los avisos no cruzarían entre ellas y las escrituras
+  competirían. Escalar implica mover el bus a Redis y la base a PostgreSQL;
+  está explicado en [`DECISIONES.md`](DECISIONES.md) §1.1 y §1.3.
+- **`prisma` y `tsx` están en `dependencies`, no en `devDependencies`.** No es
+  un descuido: los dos hacen falta *en tiempo de ejecución* para el paso de
+  migraciones y el de siembra.
+- **Respaldo.** No hay ninguno automático. Para bajarte la base:
+  `railway run cat /data/prod.db > respaldo.db`.
+
+---
+
+## Avisos normativos
+
+Los datos de salud son **datos personales sensibles** (LFPDPPP). El sistema
+implementa aviso de privacidad con consentimiento expreso, bitácoras de acceso
+(`AccessLog`) y de auditoría (`AuditLog`), notas inmutables con adendas
+(NOM-004-SSA3-2012) y control de acceso por rol (NOM-024-SSA3-2012).
+
+La "firma electrónica" de las recetas es una **firma interna verificable**
+(hash SHA-256 + sello de tiempo), **no la e.firma del SAT**. Los medicamentos
+controlados quedan fuera de la receta digital.
+
+**Consideraciones normativas a validar con asesoría legal.**

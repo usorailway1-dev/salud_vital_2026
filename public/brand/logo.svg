@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 64" width="280" height="64" role="img" aria-label="Salud Vital · Unidad de atención médica">
+  <!-- MARCADOR DE POSICIÓN: reemplazar por el logotipo horizontal oficial. -->
+  <rect x="0" y="8" width="48" height="48" rx="13" fill="#0E3B52"/>
+  <path d="M10 33h6l3-7.5 5.5 15 3-7.5h10" fill="none" stroke="#A9C6EE" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="24" cy="20" r="3" fill="#A9C6EE"/>
+  <text x="60" y="33" font-family="Quicksand, system-ui, sans-serif" font-size="21" font-weight="700" fill="#0E3B52">Salud Vital</text>
+  <text x="60" y="47" font-family="Montserrat, system-ui, sans-serif" font-size="9.5" font-weight="500" fill="#55677A" letter-spacing=".04em">UNIDAD DE ATENCIÓN MÉDICA</text>
+</svg>

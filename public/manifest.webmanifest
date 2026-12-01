@@ -1,0 +1,39 @@
+{
+  "name": "Salud Vital · Unidad de atención médica",
+  "short_name": "Salud Vital",
+  "description": "Tus citas, tu expediente por especialidad, farmacia y laboratorio.",
+  "lang": "es-MX",
+  "dir": "ltr",
+  "start_url": "/app",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F5F8FC",
+  "theme_color": "#0E3B52",
+  "categories": ["medical", "health"],
+  "icons": [
+    {
+      "src": "/brand/isotipo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/brand/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/brand/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    { "name": "Mis citas", "url": "/app/citas" },
+    { "name": "Agendar", "url": "/app/agendar" },
+    { "name": "Mi salud", "url": "/app/salud" }
+  ]
+}
