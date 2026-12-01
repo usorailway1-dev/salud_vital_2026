@@ -263,7 +263,14 @@ salga con `Secure`.
 > Si lo cambias después, se invalidan todas las sesiones abiertas y los QR en
 > circulación.
 
-### 3. Build y arranque
+### 3. Versión de Node
+
+La fija [`.nvmrc`](.nvmrc) en **22**. Nixpacks usa Node 18 por defecto, y ahí
+ni Next 16 ni Prisma 7 ni `better-sqlite3` llegan a instalarse. Si en el log de
+build vuelves a ver `nodejs-18`, añade la variable `NIXPACKS_NODE_VERSION=22`,
+que tiene prioridad sobre todo lo demás.
+
+### 4. Build y arranque
 
 Ya están en [`railway.json`](railway.json); Railway los toma solos:
 
@@ -283,7 +290,7 @@ start:  npm run start:railway
    hubiera capturado.
 3. `next start`.
 
-### 4. Después del primer despliegue
+### 5. Después del primer despliegue
 
 Entra con `admin@saludvital.mx` / `SaludVital2026` y **cambia las contraseñas
 de demostración** desde Usuarios y catálogos → Usuarios. Son públicas: están en
@@ -299,6 +306,13 @@ este README.
 - **`prisma` y `tsx` están en `dependencies`, no en `devDependencies`.** No es
   un descuido: los dos hacen falta *en tiempo de ejecución* para el paso de
   migraciones y el de siembra.
+- **La instalación usa `npm install`, no `npm ci`** ([`nixpacks.toml`](nixpacks.toml)).
+  El `package-lock.json` se genera en Windows, donde npm no registra las
+  dependencias opcionales de otras plataformas: `sharp` arrastra
+  `@img/sharp-wasm32`, que pide `@emnapi/runtime`, y esa entrada nunca llega al
+  archivo. En Linux `npm ci` la busca, no la encuentra y aborta. El arreglo de
+  fondo es generar el lock en Linux —en un CI, por ejemplo—; mientras tanto
+  `npm install` resuelve lo que falte sin renunciar al resto del lock.
 - **Respaldo.** No hay ninguno automático. Para bajarte la base:
   `railway run cat /data/prod.db > respaldo.db`.
 

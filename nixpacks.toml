@@ -1,0 +1,21 @@
+# Configuración del constructor de Railway (Nixpacks).
+#
+# La versión de Node la fija `.nvmrc` (22). Por defecto Nixpacks usa Node 18,
+# donde Next 16, Prisma 7 y better-sqlite3 ni siquiera instalan. Si alguna vez
+# vuelve a tomar la 18, la variable `NIXPACKS_NODE_VERSION=22` en Railway tiene
+# prioridad sobre todo lo demás.
+
+[phases.install]
+# `npm install` en vez del `npm ci` que Nixpacks elige solo.
+#
+# El `package-lock.json` se genera en Windows, y ahí npm no registra las
+# dependencias opcionales que solo existen en otras plataformas: `sharp`
+# arrastra `@img/sharp-wasm32`, que pide `@emnapi/runtime`, y esa entrada
+# nunca llega al archivo. En Linux `npm ci` la busca, no la encuentra y se
+# detiene con "can only install packages when your package.json and
+# package-lock.json are in sync".
+#
+# `npm install` resuelve lo que falte sin renunciar al resto del lock. La
+# alternativa de verdad —generar el lock en Linux— pide una máquina o un
+# contenedor Linux, que es justo lo que este proyecto evita necesitar.
+cmds = ["npm install --no-audit --no-fund"]
