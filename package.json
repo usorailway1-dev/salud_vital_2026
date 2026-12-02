@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start",
+    "start": "npm run start:railway",
+    "start:next": "next start",
     "postinstall": "prisma generate",
     "start:railway": "node scripts/check-env.mjs && prisma migrate deploy && tsx prisma/seed-if-empty.ts && next start",
     "lint": "eslint",

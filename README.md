@@ -58,7 +58,7 @@ inicio de sesión incluye un desplegable que las llena por ti.
 | Comando | Qué hace |
 |---|---|
 | `npm run dev` | Servidor de desarrollo |
-| `npm run build` / `npm start` | Compilación y arranque de producción |
+| `npm run build` / `npm start` | Compilación y arranque de producción (migra y siembra si hace falta) |
 | `npm run seed` | Recarga el escenario de demostración (borra y vuelve a crear) |
 | `npm run db:migrate` | Crea y aplica una migración |
 | `npm run db:reset` | Reinicia la base de datos y vuelve a sembrar |
@@ -320,6 +320,19 @@ este README.
   `npm install` resuelve lo que falte sin renunciar al resto del lock.
 - **Respaldo.** No hay ninguno automático. Para bajarte la base:
   `railway run cat /data/prod.db > respaldo.db`.
+- **`npm start` hace lo mismo que `start:railway`.** No es redundancia: si
+  Railway dejara de leer `railway.json` —está deprecado— caería al `npm start`
+  por defecto, que antes era solo `next start` y se habría saltado en silencio
+  las migraciones, la siembra y la comprobación de variables. La app habría
+  arrancado "bien", vacía. Con los dos comandos equivalentes, da igual cuál
+  elija. Para arrancar sin esos pasos: `npm run start:next`.
+- **Pendiente: migrar a Infrastructure as Code.** Railway marcó `railway.json`
+  como deprecado y en su lugar quiere `.railway/railway.ts`
+  (`railway config migrate --variables=unmanaged`). No está hecho porque exige
+  añadir el paquete `railway` como dependencia y un *cutover*, y porque el
+  archivo que genera **no declara el volumen**: aplicarlo tal cual podría
+  llevarse la base. Cuando se haga, hay que declarar el volumen en `/data`
+  antes de `railway config apply`.
 
 ---
 
