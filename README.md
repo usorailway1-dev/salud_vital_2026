@@ -197,6 +197,31 @@ curl -X POST http://localhost:3000/api/lab/results \
 Si se omite `flag`, se deduce del rango de referencia. Al publicarse, el
 paciente recibe la notificación y el estudio aparece como **NUEVO** en su app.
 
+### Adjuntar el informe del laboratorio
+
+En `/admin/laboratorio`, cada estudio tiene **Archivos del estudio**: ahí se
+sube el informe que entrega el laboratorio (PDF, JPG, PNG o WebP, hasta 15 MB
+y 12 archivos por estudio). Es independiente del PDF que Salud Vital genera a
+partir de los valores capturados; el paciente ve los dos.
+
+Dos reglas que conviene tener presentes:
+
+- Un archivo llega al paciente **solo si el estudio está en «Listo» y además
+  está marcado como visible**. Por eso se puede adjuntar el informe durante
+  «En análisis» o «Validación» sin que se filtre un borrador sin firmar: la
+  etiqueta del archivo dice «Visible al publicar» hasta que alguien valide.
+- Si el informe llega *después* de publicar, al adjuntarlo se avisa al
+  paciente.
+
+La casilla **Visible para el paciente** se puede apagar para dejar un archivo
+solo a la vista del laboratorio. Dirección entra a la pantalla de lectura y ve
+que el archivo existe, pero no puede abrirlo: su contenido es clínico
+(spec §4.2, regla 7).
+
+Las descargas pasan por `/api/documentos?tipo=laboratorio-archivo&id=…`, que
+vuelve a comprobar permisos en cada petición; el archivo en sí vive fuera de
+`public/` y nunca tiene URL pública.
+
 ---
 
 ## Recursos gráficos pendientes

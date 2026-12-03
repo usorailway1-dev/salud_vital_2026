@@ -9,6 +9,7 @@ import { useToast } from "@/components/ui/toast";
 import { IconBell, IconCheck, IconEdit, IconFlask } from "@/components/ui/icons";
 import { StageBar } from "@/components/laboratorio/stage-bar";
 import { ValuesEditor } from "@/components/admin/laboratorio/values-editor";
+import { DocumentsPanel } from "@/components/admin/laboratorio/documents-panel";
 import {
   advanceLabStage,
   publishLabStudy,
@@ -211,6 +212,15 @@ export function StudyCard({
           />
         </div>
       )}
+
+      <DocumentsPanel
+        studyId={row.id}
+        studyName={row.studyName}
+        patientName={row.patientName}
+        stage={row.stage}
+        documents={row.documents}
+        canWrite={canWrite}
+      />
 
       <ConfirmSheet
         open={confirming}

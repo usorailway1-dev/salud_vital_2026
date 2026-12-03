@@ -12,6 +12,12 @@ import { notifyPatient, notifyProfessional } from "@/lib/notify";
 import { can } from "@/lib/permissions";
 import { LAB_FLAGS, LAB_STAGES, LAB_STAGE_LABEL, type LabStage } from "@/lib/enums";
 import { inferLabFlag } from "@/lib/lab-flag";
+import {
+  isLabDocumentMime,
+  labDocumentTitle,
+  MAX_LAB_DOCUMENTS,
+} from "@/lib/lab-documents";
+import { buildKey, storage, validateUpload } from "@/lib/storage";
 import { fail, type ActionResult } from "@/server/types";
 
 /**
@@ -318,6 +324,227 @@ export async function publishLabStudy(
   revalidateLab();
   revalidatePath("/pro");
   return { ok: true, notified: study.notifyPatient };
+}
+
+// ------------------------------------- Documentos adjuntos (spec §9.6)
+
+/**
+ * Adjunta al estudio los archivos que entrega el laboratorio: el informe
+ * oficial en PDF, la foto de una placa, el reporte del laboratorio externo.
+ *
+ * Recibe el `FormData` con los archivos dentro, como `uploadDocuments` del
+ * expediente: guardar el archivo y crear su registro en la misma acción evita
+ * la ventana en la que un archivo ya existe en el almacén sin que nada apunte
+ * a él.
+ */
+export async function uploadLabDocuments(
+  formData: FormData,
+): Promise<ActionResult<{ uploaded: number; message: string }>> {
+  const user = await requireLabWrite();
+  if (isDenied(user)) return fail(user.error);
+
+  const studyId = String(formData.get("studyId") ?? "");
+  if (!studyIdSchema.safeParse(studyId).success) {
+    return fail("No encontramos el estudio.");
+  }
+  const visibleToPatient = formData.get("visibleToPatient") !== "false";
+
+  const files = formData
+    .getAll("files")
+    .filter((f): f is File => f instanceof File && f.size > 0);
+  if (files.length === 0) return fail("Elige al menos un archivo.");
+
+  const study = await prisma.labStudy.findUnique({
+    where: { id: studyId },
+    select: {
+      id: true,
+      name: true,
+      stage: true,
+      patientId: true,
+      orderedById: true,
+      _count: { select: { documents: true } },
+    },
+  });
+  if (!study) return fail("No encontramos el estudio.");
+
+  if (study._count.documents + files.length > MAX_LAB_DOCUMENTS) {
+    return fail(
+      `Un estudio admite hasta ${MAX_LAB_DOCUMENTS} archivos y este ya tiene ${study._count.documents}.`,
+    );
+  }
+
+  // Validamos todo antes de escribir nada: si el tercero de cuatro archivos
+  // no sirve, es preferible que no haya quedado ninguno a medias.
+  for (const file of files) {
+    const check = validateUpload({ size: file.size, type: file.type });
+    if (!check.ok) return fail(`${file.name}: ${check.error}`);
+    if (!isLabDocumentMime(file.type)) {
+      return fail(`${file.name}: aquí solo se adjuntan PDF, JPG, PNG o WebP.`);
+    }
+  }
+
+  try {
+    for (const file of files) {
+      const fileKey = buildKey({
+        scope: "laboratorio",
+        ownerId: study.patientId,
+        filename: file.name || "documento",
+      });
+      await storage.put(
+        fileKey,
+        Buffer.from(await file.arrayBuffer()),
+        file.type,
+      );
+
+      await prisma.labDocument.create({
+        data: {
+          studyId: study.id,
+          title: labDocumentTitle(file.name, study.name),
+          fileKey,
+          mime: file.type,
+          sizeBytes: file.size,
+          uploadedBy: user.id,
+          visibleToPatient,
+        },
+      });
+    }
+  } catch (error) {
+    console.error("[uploadLabDocuments]", error);
+    return fail("No pudimos guardar los archivos. Intenta de nuevo.");
+  }
+
+  await audit({
+    actorId: user.id,
+    action: "LAB_DOCUMENTS_UPLOADED",
+    entityType: "LabStudy",
+    entityId: study.id,
+    detail: { uploaded: files.length, visibleToPatient },
+  });
+
+  /*
+   * Solo avisamos si el estudio **ya estaba publicado**: es el caso del
+   * informe que llega después de validar. Mientras el estudio está en análisis
+   * o validación el paciente todavía no puede abrir nada, y el aviso de que
+   * "tiene resultados" lo manda `publishLabStudy` cuando toca.
+   */
+  if (study.stage === "READY" && visibleToPatient) {
+    await notifyPatient(study.patientId, {
+      type: "LAB_DOCUMENT",
+      title: "Nuevo documento de laboratorio",
+      body: `${study.name}: ${files.length === 1 ? "se agregó un archivo" : `se agregaron ${files.length} archivos`}.`,
+      link: "/app/laboratorio",
+      channels: ["INAPP", "PUSH"],
+      externalBody:
+        "Ya tienes un documento nuevo de laboratorio en tu app de Salud Vital.",
+    });
+
+    const channels: EventChannel[] = [`patient:${study.patientId}`];
+    if (study.orderedById) channels.push(`professional:${study.orderedById}`);
+    publishAll(channels, { type: "lab:ready", studyId: study.id });
+  }
+
+  revalidateLab();
+  return {
+    ok: true,
+    uploaded: files.length,
+    message:
+      files.length === 1
+        ? "Archivo adjuntado al estudio."
+        : `${files.length} archivos adjuntados al estudio.`,
+  };
+}
+
+/** Decide si un archivo concreto acompaña al resultado que ve el paciente. */
+export async function setLabDocumentVisibility(input: {
+  documentId: string;
+  visible: boolean;
+}): Promise<ActionResult<{ visible: boolean; message: string }>> {
+  const user = await requireLabWrite();
+  if (isDenied(user)) return fail(user.error);
+
+  const parsed = z
+    .object({ documentId: studyIdSchema, visible: z.boolean() })
+    .safeParse(input);
+  if (!parsed.success) return fail("No pudimos cambiar la visibilidad.");
+
+  const document = await prisma.labDocument.findUnique({
+    where: { id: parsed.data.documentId },
+    select: { id: true, studyId: true },
+  });
+  if (!document) return fail("No encontramos el archivo.");
+
+  await prisma.labDocument.update({
+    where: { id: document.id },
+    data: { visibleToPatient: parsed.data.visible },
+  });
+
+  await audit({
+    actorId: user.id,
+    action: "LAB_DOCUMENT_VISIBILITY_CHANGED",
+    entityType: "LabDocument",
+    entityId: document.id,
+    detail: { visibleToPatient: parsed.data.visible },
+  });
+
+  revalidateLab();
+  return {
+    ok: true,
+    visible: parsed.data.visible,
+    message: parsed.data.visible
+      ? "El paciente verá este archivo con su resultado."
+      : "El archivo queda solo para el laboratorio.",
+  };
+}
+
+/**
+ * Quita un archivo adjunto.
+ *
+ * Se permite incluso con el estudio publicado, a propósito: adjuntar el
+ * informe del paciente equivocado es un error real y hay que poder deshacerlo
+ * de inmediato. Lo que no se pierde es el rastro —la bitácora guarda quién lo
+ * quitó y cuándo—, y la interfaz avisa de que el paciente pudo haberlo abierto.
+ */
+export async function deleteLabDocument(
+  documentId: string,
+): Promise<ActionResult<{ message: string }>> {
+  const user = await requireLabWrite();
+  if (isDenied(user)) return fail(user.error);
+  if (!studyIdSchema.safeParse(documentId).success) {
+    return fail("No encontramos el archivo.");
+  }
+
+  const document = await prisma.labDocument.findUnique({
+    where: { id: documentId },
+    select: {
+      id: true,
+      title: true,
+      fileKey: true,
+      studyId: true,
+      study: { select: { stage: true } },
+    },
+  });
+  if (!document) return fail("No encontramos el archivo.");
+
+  await prisma.labDocument.delete({ where: { id: document.id } });
+
+  // El registro es la fuente de verdad; si el blob sobrevive queda huérfano y
+  // nadie puede llegar a él, así que un fallo aquí no detiene la operación.
+  try {
+    await storage.remove(document.fileKey);
+  } catch (error) {
+    console.error("[deleteLabDocument] archivo huérfano", error);
+  }
+
+  await audit({
+    actorId: user.id,
+    action: "LAB_DOCUMENT_DELETED",
+    entityType: "LabStudy",
+    entityId: document.studyId,
+    detail: { title: document.title, stage: document.study.stage },
+  });
+
+  revalidateLab();
+  return { ok: true, message: `Se quitó “${document.title}”.` };
 }
 
 // ------------------------------------------------ Acciones del paciente

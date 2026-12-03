@@ -670,7 +670,6 @@ model LabStudy {
   validatedAt    DateTime?
   /// JSON: [{analyte, value, unit, refRange, flag}]
   values         String    @default("[]")
-  pdfKey         String?
   notifyPatient  Boolean   @default(true)
   seenByPatientAt DateTime?
 
@@ -679,8 +678,33 @@ model LabStudy {
 
   patient   Patient       @relation(fields: [patientId], references: [id], onDelete: Cascade)
   orderedBy Professional? @relation("LabOrderedBy", fields: [orderedById], references: [id])
+  documents LabDocument[]
 
   @@index([patientId, stage])
+}
+
+/// Archivo que el laboratorio adjunta a un estudio: el informe oficial en PDF,
+/// una placa, el reporte del laboratorio externo (spec §9.6 "adjuntar PDF").
+///
+/// Sustituye al antiguo `LabStudy.pdfKey`. Una sola columna no podía registrar
+/// quién subió el archivo, cuándo, con qué nombre ni si el paciente puede
+/// verlo —y todo eso lo exige la bitácora de accesos (spec §4.2, §14)—, y
+/// volvía a subir encima sin dejar rastro de la versión anterior.
+model LabDocument {
+  id               String   @id @default(cuid())
+  studyId          String
+  title            String
+  fileKey          String
+  mime             String
+  sizeBytes        Int      @default(0)
+  /// User.id de quien lo subió; se resuelve aparte, como en ClinicalDocument.
+  uploadedBy       String
+  visibleToPatient Boolean  @default(true)
+  uploadedAt       DateTime @default(now())
+
+  study LabStudy @relation(fields: [studyId], references: [id], onDelete: Cascade)
+
+  @@index([studyId])
 }
 
 // ---------------------------------------------------------------- Farmacia

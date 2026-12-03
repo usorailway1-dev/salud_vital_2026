@@ -10,6 +10,9 @@
 import "dotenv/config";
 import { hash } from "@node-rs/argon2";
 import { randomBytes, createHash } from "node:crypto";
+import { mkdir, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { renderSeedLabReport } from "./seed-lab-report";
 import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
 import { PrismaClient } from "../src/generated/prisma/client";
 import { clinicWallTime, dayKey, startOfDay } from "../src/lib/format";
@@ -139,6 +142,7 @@ async function wipe() {
     "specialRequest",
     "pharmacyOrder",
     "product",
+    "labDocument",
     "labStudy",
     "patientCredit",
     "payment",
@@ -164,6 +168,55 @@ async function wipe() {
     // @ts-expect-error acceso dinámico al delegado
     await prisma[table].deleteMany();
   }
+}
+
+// ------------------------------------------------- Adjuntos de laboratorio
+
+/**
+ * Guarda un PDF en el almacén de archivos y lo adjunta al estudio.
+ *
+ * Repite a mano la ruta y la forma de la clave de `src/lib/storage.ts` en vez
+ * de importarlo: ese módulo declara `server-only` y la semilla corre en Node a
+ * secas. Si algún día cambia `STORAGE_LOCAL_DIR` o el formato de la clave, hay
+ * que tocar los dos.
+ */
+async function attachLabReport(input: {
+  study: { id: string; name: string; patientId: string; validatedAt: Date | null };
+  patientName: string;
+  patientFolio: string;
+  orderedBy: string;
+  uploadedBy: string;
+  values: Array<{ analyte: string; value: string; unit: string; refRange: string }>;
+}) {
+  const pdf = await renderSeedLabReport({
+    studyName: input.study.name,
+    patientName: input.patientName,
+    patientFolio: input.patientFolio,
+    validatedAt: input.study.validatedAt ?? new Date(),
+    orderedBy: input.orderedBy,
+    values: input.values,
+  });
+
+  const root = path.resolve(
+    process.cwd(),
+    process.env.STORAGE_LOCAL_DIR ?? "./storage",
+  );
+  const fileKey = `laboratorio/${input.study.patientId}/${randomBytes(8).toString("hex")}.pdf`;
+  const destino = path.join(root, fileKey);
+  await mkdir(path.dirname(destino), { recursive: true });
+  await writeFile(destino, pdf);
+
+  await prisma.labDocument.create({
+    data: {
+      studyId: input.study.id,
+      title: `Informe de ${input.study.name}`,
+      fileKey,
+      mime: "application/pdf",
+      sizeBytes: pdf.byteLength,
+      uploadedBy: input.uploadedBy,
+      visibleToPatient: true,
+    },
+  });
 }
 
 // --------------------------------------------------------------------- Seed
@@ -494,7 +547,7 @@ async function main() {
     roles: "PHARMACY",
     branchIds: branch.id,
   });
-  await createUser({
+  const labUser = await createUser({
     email: "laboratorio@saludvital.mx",
     name: "Víctor Juárez",
     roles: "LAB",
@@ -1632,7 +1685,14 @@ async function main() {
   // ------------------------------------------------------ Laboratorio
   console.info("· Laboratorio…");
 
-  await prisma.labStudy.create({
+  const quimicaValues = [
+    { analyte: "Glucosa", value: "92", unit: "mg/dL", refRange: "70 – 99", flag: "NORMAL" },
+    { analyte: "Colesterol total", value: "212", unit: "mg/dL", refRange: "< 200", flag: "HIGH" },
+    { analyte: "Triglicéridos", value: "138", unit: "mg/dL", refRange: "< 150", flag: "NORMAL" },
+    { analyte: "Ácido úrico", value: "5.1", unit: "mg/dL", refRange: "2.4 – 6.0", flag: "NORMAL" },
+  ];
+
+  const quimica = await prisma.labStudy.create({
     data: {
       patientId: mariana.patient.id,
       name: "Química sanguínea 24 elementos",
@@ -1640,15 +1700,20 @@ async function main() {
       sampleTakenAt: at(-2, "08:15"),
       stage: "READY",
       validatedAt: minutesAgo(40),
-      values: JSON.stringify([
-        { analyte: "Glucosa", value: "92", unit: "mg/dL", refRange: "70 – 99", flag: "NORMAL" },
-        { analyte: "Colesterol total", value: "212", unit: "mg/dL", refRange: "< 200", flag: "HIGH" },
-        { analyte: "Triglicéridos", value: "138", unit: "mg/dL", refRange: "< 150", flag: "NORMAL" },
-        { analyte: "Ácido úrico", value: "5.1", unit: "mg/dL", refRange: "2.4 – 6.0", flag: "NORMAL" },
-      ]),
-      pdfKey: "seed/quimica-sanguinea.pdf",
+      values: JSON.stringify(quimicaValues),
       notifyPatient: true,
     },
+  });
+
+  // El informe firmado que entrega el laboratorio (spec §9.6). Es un PDF real
+  // para que la demostración se pueda abrir sin adjuntar nada antes.
+  await attachLabReport({
+    study: quimica,
+    patientName: mariana.user.name,
+    patientFolio: mariana.patient.folio,
+    orderedBy: "Dr. Jorge Salinas",
+    uploadedBy: labUser.id,
+    values: quimicaValues,
   });
 
   await prisma.labStudy.create({
@@ -1664,7 +1729,6 @@ async function main() {
         { analyte: "Leucocitos", value: "6.8", unit: "mil/µL", refRange: "4.5 – 11.0", flag: "NORMAL" },
         { analyte: "Plaquetas", value: "254", unit: "mil/µL", refRange: "150 – 450", flag: "NORMAL" },
       ]),
-      pdfKey: "seed/biometria-hematica.pdf",
       notifyPatient: true,
       seenByPatientAt: at(-1, "20:00"),
     },
@@ -1681,7 +1745,6 @@ async function main() {
       values: JSON.stringify([
         { analyte: "Vitamina D 25-OH", value: "21", unit: "ng/mL", refRange: "30 – 100", flag: "LOW" },
       ]),
-      pdfKey: "seed/vitamina-d.pdf",
       notifyPatient: true,
       seenByPatientAt: at(-1, "20:02"),
     },

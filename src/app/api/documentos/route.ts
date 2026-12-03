@@ -5,6 +5,12 @@ import { checkClinicalAccess } from "@/lib/access";
 import { logAccess } from "@/lib/audit";
 import { age } from "@/lib/format";
 import { PAYMENT_METHOD_LABEL, type PaymentMethodKind, type Specialty } from "@/lib/enums";
+import type { LabStage } from "@/lib/enums";
+import {
+  labDocumentFilename,
+  patientCanSeeLabDocument,
+} from "@/lib/lab-documents";
+import { storage } from "@/lib/storage";
 import {
   renderInstructionsPdf,
   renderLabReportPdf,
@@ -36,6 +42,8 @@ export async function GET(request: NextRequest) {
         return await instructions(id, user);
       case "laboratorio":
         return await labReport(id, user);
+      case "laboratorio-archivo":
+        return await labFile(id, user);
       case "comprobante":
         return await receipt(id, user);
       default:
@@ -194,6 +202,85 @@ async function labReport(id: string, user: User) {
   });
 
   return pdfResponse(buffer, `resultado-${study.patient.folio}.pdf`);
+}
+
+/**
+ * Archivo que el laboratorio adjuntó al estudio (spec §9.6).
+ *
+ * No usa URL firmada: los permisos se vuelven a comprobar aquí, en el momento
+ * de la descarga. Así el enlace no caduca mientras el paciente tiene la
+ * pantalla abierta, y revocar el acceso —quitar la casilla de visible, borrar
+ * el archivo— surte efecto de inmediato y no a los cinco minutos.
+ */
+async function labFile(id: string, user: User) {
+  const document = await prisma.labDocument.findUnique({
+    where: { id },
+    include: {
+      study: {
+        select: {
+          id: true,
+          patientId: true,
+          stage: true,
+          seenByPatientAt: true,
+        },
+      },
+    },
+  });
+  if (!document) return new Response("No encontrado", { status: 404 });
+
+  const { study } = document;
+  const isOwner = user.patientId === study.patientId;
+
+  if (isOwner) {
+    // El paciente solo alcanza lo publicado y marcado como visible.
+    const visible = patientCanSeeLabDocument({
+      stage: study.stage as LabStage,
+      visibleToPatient: document.visibleToPatient,
+    });
+    if (!visible) return new Response("No encontrado", { status: 404 });
+
+    if (!study.seenByPatientAt) {
+      await prisma.labStudy.update({
+        where: { id: study.id },
+        data: { seenByPatientAt: new Date() },
+      });
+    }
+  } else {
+    const isLabStaff = user.roles.includes("LAB");
+    const decision = await checkClinicalAccess(user, "clinical:read", {
+      patientId: study.patientId,
+      specialty: "LABORATORIO",
+      itemKind: "LAB_RESULTS",
+      resourceId: study.id,
+    });
+    if (!decision.allowed && !isLabStaff) {
+      return new Response(decision.reason, { status: 403 });
+    }
+    if (isLabStaff) {
+      await logAccess({
+        actorId: user.id,
+        patientId: study.patientId,
+        resourceType: "LAB_STUDY",
+        resourceId: study.id,
+      });
+    }
+  }
+
+  let data: Buffer;
+  try {
+    data = await storage.get(document.fileKey);
+  } catch {
+    return new Response("No encontramos el archivo", { status: 404 });
+  }
+
+  return new Response(new Uint8Array(data), {
+    headers: {
+      "Content-Type": document.mime,
+      "Content-Length": String(data.byteLength),
+      "Cache-Control": "private, no-store",
+      "Content-Disposition": `inline; filename="${labDocumentFilename(document.title, document.mime)}"`,
+    },
+  });
 }
 
 async function receipt(id: string, user: User) {

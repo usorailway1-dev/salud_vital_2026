@@ -1,7 +1,7 @@
 import "server-only";
 
 import { createHash } from "node:crypto";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { createSignedToken, verifySignedToken } from "@/lib/crypto";
 
@@ -31,6 +31,8 @@ export interface StorageAdapter {
   put(key: string, data: Buffer, mime: string): Promise<void>;
   get(key: string): Promise<Buffer>;
   exists(key: string): Promise<boolean>;
+  /** Borra el archivo. No falla si ya no está: borrar dos veces da lo mismo. */
+  remove(key: string): Promise<void>;
 }
 
 class LocalStorage implements StorageAdapter {
@@ -68,6 +70,10 @@ class LocalStorage implements StorageAdapter {
     } catch {
       return false;
     }
+  }
+
+  async remove(key: string) {
+    await rm(this.resolve(key), { force: true });
   }
 }
 

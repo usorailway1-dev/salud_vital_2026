@@ -19,12 +19,15 @@ export function DownloadButton({
   label,
   variant = "icon",
   className,
+  onDownloaded,
 }: {
   url: string;
   filename: string;
   label: string;
   variant?: "icon" | "button";
   className?: string;
+  /** Se llama cuando la descarga terminó bien (p. ej. para apagar un badge). */
+  onDownloaded?: () => void;
 }) {
   const toast = useToast();
   const [state, setState] = useState<State>("idle");
@@ -49,6 +52,7 @@ export function DownloadButton({
       URL.revokeObjectURL(objectUrl);
 
       setState("done");
+      onDownloaded?.();
       if (timer.current) clearTimeout(timer.current);
       timer.current = setTimeout(() => setState("idle"), 2400);
     } catch {

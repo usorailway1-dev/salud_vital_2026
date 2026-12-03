@@ -5,7 +5,7 @@ import { useState } from "react";
 
 import { cn } from "@/lib/cn";
 import { Badge, Card } from "@/components/ui/primitives";
-import { IconChevronDown, IconFlask } from "@/components/ui/icons";
+import { IconChevronDown, IconFile, IconFlask } from "@/components/ui/icons";
 import { DownloadButton } from "@/components/app/salud/download-button";
 import { LAB_FLAG_TONE } from "@/lib/lab-flag";
 import { markLabStudySeen } from "@/server/actions/laboratorio";
@@ -34,6 +34,12 @@ export function ResultCard({ study }: { study: LabResultStudy }) {
     }
   };
 
+  // El servidor marca el estudio como visto al servir cualquier descarga; esto
+  // solo adelanta el apagado del badge para que no parezca que no pasó nada.
+  const alDescargar = () => setIsNew(false);
+
+  const tieneArchivos = study.documents.length > 0;
+
   return (
     <Card as="article" className="p-4">
       <div className="flex items-center gap-3">
@@ -59,9 +65,65 @@ export function ResultCard({ study }: { study: LabResultStudy }) {
         <DownloadButton
           url={study.downloadUrl}
           filename={study.downloadName}
-          label={`el resultado de ${study.name}`}
+          // Cuando el laboratorio adjuntó su informe hay dos PDF distintos, y
+          // decir "el resultado" a los dos deja al lector de pantalla sin
+          // manera de distinguirlos.
+          label={
+            tieneArchivos
+              ? `el resumen de ${study.name}`
+              : `el resultado de ${study.name}`
+          }
+          onDownloaded={alDescargar}
         />
       </div>
+
+      {tieneArchivos && (
+        <section className="mt-3">
+          <h4 className="sv-label mb-1.5 text-muted">Del laboratorio</h4>
+          <ul
+            role="list"
+            aria-label={`Documentos de ${study.name}`}
+            className="space-y-2"
+          >
+            {study.documents.map((doc) => (
+              <li
+                key={doc.id}
+                className="flex items-center gap-2.5 rounded-[14px] border border-line bg-bg px-3 py-2.5"
+              >
+                <span
+                  className={cn(
+                    "flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px]",
+                    doc.isImage ? "bg-ice text-blue" : "bg-green-bg text-green",
+                  )}
+                  aria-hidden="true"
+                >
+                  <IconFile size={17} />
+                </span>
+                <div className="min-w-0 flex-1">
+                  {/*
+                    Dos líneas en vez de recortar: "Informe de Química
+                    sanguínea 24 elementos" y "Informe de Química sanguínea
+                    ampliada" se ven idénticos cortados, y el paciente no
+                    tendría cómo distinguirlos.
+                  */}
+                  <p className="line-clamp-2 text-[13.5px] font-semibold text-navy">
+                    {doc.title}
+                  </p>
+                  <p className="text-[11.5px] text-muted">
+                    {doc.kindLabel} · {doc.sizeLabel}
+                  </p>
+                </div>
+                <DownloadButton
+                  url={doc.downloadUrl}
+                  filename={doc.downloadName}
+                  label={doc.title}
+                  onDownloaded={alDescargar}
+                />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <button
         type="button"

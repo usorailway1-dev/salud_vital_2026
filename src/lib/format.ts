@@ -49,6 +49,20 @@ export function number(value: number, decimals = 0): string {
   }).format(value);
 }
 
+/**
+ * Tamaño de archivo en la unidad que se lee de un vistazo: "840 KB", "2.4 MB".
+ *
+ * Usamos múltiplos de 1024 porque es lo que reporta el sistema operativo al
+ * lado del archivo que el usuario acaba de elegir, y que no cuadren confunde.
+ */
+export function fileSize(bytes: number): string {
+  if (!Number.isFinite(bytes) || bytes <= 0) return "0 KB";
+  if (bytes < 1024) return "1 KB";
+  const kb = bytes / 1024;
+  if (kb < 1024) return `${Math.round(kb)} KB`;
+  return `${number(kb / 1024, 1)} MB`;
+}
+
 // ------------------------------------------------------------------ Fechas
 
 /** "Miércoles 18 de noviembre" (es-MX intercala una coma; la spec no la lleva). */

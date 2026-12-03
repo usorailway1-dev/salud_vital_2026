@@ -8,7 +8,12 @@ import {
   type LabFlag,
   type LabStage,
 } from "@/lib/enums";
-import { relativeDay, shortDate, shortDateTime, time } from "@/lib/format";
+import {
+  isImageMime,
+  labDocumentFilename,
+  labDocumentKindLabel,
+} from "@/lib/lab-documents";
+import { fileSize, relativeDay, shortDate, shortDateTime, time } from "@/lib/format";
 
 /**
  * Consultas de Laboratorio (spec §7.10 paciente, §9.7 panel del área).
@@ -73,6 +78,61 @@ const stageIndexOf = (stage: string): number => {
   return index === -1 ? 0 : index;
 };
 
+// -------------------------------------------------- Documentos adjuntos
+
+/**
+ * Un archivo adjunto tal como se dibuja, en el panel o en la app.
+ *
+ * `downloadUrl` no es una URL firmada sino el endpoint que vuelve a comprobar
+ * permisos al descargar. Una firma de cinco minutos caducaría con la pantalla
+ * abierta —que es exactamente lo que hace un paciente que entra, lee sus
+ * valores y luego decide bajar el PDF— y devolvería un enlace vencido.
+ */
+export type LabDocumentDTO = {
+  id: string;
+  title: string;
+  kindLabel: string;
+  sizeLabel: string;
+  isImage: boolean;
+  downloadUrl: string;
+  downloadName: string;
+};
+
+export type LabDocumentAdminRow = LabDocumentDTO & {
+  visibleToPatient: boolean;
+  uploadedLabel: string;
+  uploadedByName: string;
+};
+
+const documentSelect = {
+  id: true,
+  title: true,
+  mime: true,
+  sizeBytes: true,
+  uploadedAt: true,
+  uploadedBy: true,
+  visibleToPatient: true,
+} as const;
+
+type DocumentRecord = {
+  id: string;
+  title: string;
+  mime: string;
+  sizeBytes: number;
+};
+
+function toDocumentDTO(doc: DocumentRecord): LabDocumentDTO {
+  return {
+    id: doc.id,
+    title: doc.title,
+    kindLabel: labDocumentKindLabel(doc.mime),
+    sizeLabel: fileSize(doc.sizeBytes),
+    isImage: isImageMime(doc.mime),
+    downloadUrl: `/api/documentos?tipo=laboratorio-archivo&id=${doc.id}`,
+    downloadName: labDocumentFilename(doc.title, doc.mime),
+  };
+}
+
 // --------------------------------------------------- Pantalla del paciente
 
 export type LabStageStep = {
@@ -101,6 +161,8 @@ export type LabResultStudy = {
   downloadUrl: string;
   downloadName: string;
   values: LabValueRow[];
+  /** Archivos que subió el laboratorio y que el paciente puede abrir. */
+  documents: LabDocumentDTO[];
 };
 
 export type PatientLabScreen = {
@@ -147,6 +209,17 @@ export async function getPatientLab(
       values: true,
       notifyPatient: true,
       seenByPatientAt: true,
+      /*
+       * Solo los archivos marcados como visibles. El filtro por etapa no hace
+       * falta aquí porque más abajo únicamente los estudios en `READY` llegan
+       * a `results`, pero ambas condiciones son la misma regla:
+       * `patientCanSeeLabDocument`.
+       */
+      documents: {
+        where: { visibleToPatient: true },
+        orderBy: { uploadedAt: "asc" },
+        select: documentSelect,
+      },
     },
   });
 
@@ -179,6 +252,7 @@ export async function getPatientLab(
     downloadUrl: `/api/documentos?tipo=laboratorio&id=${study.id}`,
     downloadName: `${study.name}.pdf`,
     values: parseLabValues(study.values),
+    documents: study.documents.map(toDocumentDTO),
   }));
 
   // El banner solo aparece si queda un resultado sin abrir (spec §6.5).
@@ -210,6 +284,8 @@ export type LabQueueRow = {
   notifyPatient: boolean;
   seenByPatient: boolean;
   values: LabValueRow[];
+  /** Todos los adjuntos, visibles o no: el panel sí ve los internos. */
+  documents: LabDocumentAdminRow[];
   /** Siguiente etapa permitida, o `null` si ya está en la última. */
   nextStage: LabStage | null;
   nextStageLabel: string | null;
@@ -243,8 +319,25 @@ export async function getLabQueue(): Promise<LabQueue> {
       orderedBy: {
         select: { title: true, user: { select: { name: true } } },
       },
+      documents: {
+        orderBy: { uploadedAt: "asc" },
+        select: documentSelect,
+      },
     },
   });
+
+  // `LabDocument.uploadedBy` guarda el id sin relación, igual que
+  // `ClinicalDocument`: resolvemos los nombres en una sola consulta.
+  const uploaderIds = [
+    ...new Set(studies.flatMap((s) => s.documents.map((d) => d.uploadedBy))),
+  ];
+  const uploaders = uploaderIds.length
+    ? await prisma.user.findMany({
+        where: { id: { in: uploaderIds } },
+        select: { id: true, name: true },
+      })
+    : [];
+  const uploaderById = new Map(uploaders.map((u) => [u.id, u.name]));
 
   const counts: Record<LabStage, number> = {
     SAMPLE: 0,
@@ -275,6 +368,12 @@ export async function getLabQueue(): Promise<LabQueue> {
       notifyPatient: study.notifyPatient,
       seenByPatient: study.seenByPatientAt !== null,
       values: parseLabValues(study.values),
+      documents: study.documents.map((doc) => ({
+        ...toDocumentDTO(doc),
+        visibleToPatient: doc.visibleToPatient,
+        uploadedLabel: shortDateTime(doc.uploadedAt),
+        uploadedByName: uploaderById.get(doc.uploadedBy) ?? "Laboratorio",
+      })),
       nextStage: next,
       nextStageLabel: next ? LAB_STAGE_LABEL[next] : null,
     };
