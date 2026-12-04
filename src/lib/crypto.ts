@@ -13,6 +13,29 @@ export function randomToken(bytes = 32): string {
   return randomBytes(bytes).toString("base64url");
 }
 
+/**
+ * Alfabeto sin caracteres que se confunden al dictar: no hay O ni 0, ni I ni
+ * 1. Son exactamente 32 símbolos, así que tomar un byte módulo 32 reparte
+ * parejo —256 es múltiplo de 32— y ninguna letra sale favorecida.
+ */
+const SIN_AMBIGUOS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+/**
+ * Contraseña temporal para una cuenta que abrió otra persona en mostrador.
+ *
+ * Se dicta en voz alta o se anota en un papel, de ahí el prefijo legible y el
+ * guion: "Vital-K7M3PQ". Cumple el mínimo de ocho caracteres con letra y
+ * número que exige el cambio de contraseña del perfil, para que el paciente
+ * pueda sustituirla sin tropezar con la validación.
+ */
+export function temporaryPassword(): string {
+  let suffix = "";
+  for (const byte of randomBytes(6)) {
+    suffix += SIN_AMBIGUOS[byte % SIN_AMBIGUOS.length];
+  }
+  return `Vital-${suffix}`;
+}
+
 /** Firma HMAC-SHA256 en base64url. */
 export function sign(payload: string, scope = "default"): string {
   return createHmac("sha256", secret()).update(`${scope}:${payload}`).digest("base64url");

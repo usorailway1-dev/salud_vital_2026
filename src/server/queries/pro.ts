@@ -10,6 +10,7 @@ import {
   SPECIALTIES,
   SPECIALTY_LABEL,
   SPECIALTY_SHORT,
+  sexLabel,
   type DocumentKind,
   type ReferralStatus,
   type SharedItemKind,
@@ -593,14 +594,19 @@ export async function searchPatients(
         initials: p.user.initials,
         avatarColor: p.user.avatarColor,
         folio: p.folio,
-        detail: `${age(p.birthDate)} años · ${p.sex === "F" ? "Femenino" : "Masculino"}${session}`,
+        detail: `${age(p.birthDate)} años · ${sexLabel(p.sex)}${session}`,
       };
     });
 }
 
-/** Pacientes con cita (pasada o futura) o referencia aceptada conmigo. */
+/**
+ * Pacientes con cita (pasada o futura), referencia aceptada, o a los que yo
+ * mismo di de alta. Tiene que coincidir con `hasCareRelationship`: si la lista
+ * fuese más estrecha, el expediente que acabo de abrir se podría visitar por
+ * su enlace pero no aparecería en «Expedientes».
+ */
 async function relatedPatientIds(professionalId: string): Promise<string[]> {
-  const [byAppointment, byReferral] = await Promise.all([
+  const [byAppointment, byReferral, byIntake] = await Promise.all([
     prisma.appointment.findMany({
       where: { professionalId },
       distinct: ["patientId"],
@@ -614,11 +620,16 @@ async function relatedPatientIds(professionalId: string): Promise<string[]> {
       distinct: ["patientId"],
       select: { patientId: true },
     }),
+    prisma.patient.findMany({
+      where: { registeredBy: { professional: { id: professionalId } } },
+      select: { id: true },
+    }),
   ]);
   return [
     ...new Set([
       ...byAppointment.map((a) => a.patientId),
       ...byReferral.map((r) => r.patientId),
+      ...byIntake.map((p) => p.id),
     ]),
   ];
 }
@@ -674,7 +685,7 @@ export async function listMyPatients(
         initials: p.user.initials,
         avatarColor: p.user.avatarColor,
         folio: p.folio,
-        detail: `${age(p.birthDate)} años · ${p.sex === "F" ? "Femenino" : "Masculino"}${
+        detail: `${age(p.birthDate)} años · ${sexLabel(p.sex)}${
           session ? ` · Sesión ${session.sessionNumber} de ${session.sessionTotal}` : ""
         }`,
         lastVisit: past.length > 0 ? past[past.length - 1].startsAt.toISOString() : null,
@@ -966,7 +977,7 @@ export async function getRecordPage(
     folio: patient.folio,
     age: age(patient.birthDate, now),
     sex: patient.sex,
-    sexLabel: patient.sex === "F" ? "Femenino" : "Masculino",
+    sexLabel: sexLabel(patient.sex),
     allergies: patient.allergies,
     sessionLabel: session
       ? `Sesión ${session.sessionNumber} de ${session.sessionTotal}`

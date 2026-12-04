@@ -224,6 +224,62 @@ vuelve a comprobar permisos en cada petición; el archivo en sí vive fuera de
 
 ---
 
+## Dar de alta un paciente
+
+Hasta ahora un expediente solo nacía si el propio paciente se registraba en
+`/registro`. También se abre desde dentro, con el botón **Nuevo paciente**:
+
+- **Recepción**, en `/admin/recepcion`.
+- **Cualquier profesional**, en `/pro/pacientes`, sea cual sea su especialidad.
+
+Abrir el expediente son datos de filiación, no contenido clínico, así que esto
+no contradice la regla 7 del §4.2: recepción sigue sin poder leer una nota.
+Dirección no da de alta —su papel en el panel es de lectura— y el resto de
+roles de mostrador tampoco.
+
+El formulario pide nombre, fecha de nacimiento y sexo, y **exige marcar que el
+paciente aceptó el aviso de privacidad**: sin consentimiento expreso no se abre
+nada (LFPDPPP, spec §13). Queda guardado en `Consent`, igual que en el
+auto-registro. Mientras se escribe el nombre se avisa de expedientes parecidos;
+es un aviso y no un bloqueo, porque quien tiene al paciente delante es quien
+sabe si se trata de la misma persona.
+
+### El correo es opcional
+
+En mostrador llega gente sin correo a la mano. Obligarlo no consigue que lo
+traigan: consigue que alguien escriba `no@tiene.com` para poder seguir.
+
+- **Con correo** se crea la cuenta y se genera una contraseña temporal
+  (`Vital-K7M3PQ`) que aparece **una sola vez** en pantalla para dictársela, y
+  que además se le envía por correo.
+- **Sin correo** el expediente se abre igual y funciona, pero la cuenta nace
+  apagada: nadie —tampoco quien la dio de alta— conoce una contraseña suya.
+  Internamente se guarda una dirección derivada del folio en el dominio
+  reservado `sin-correo.saludvital.local`, que jamás resuelve; ninguna pantalla
+  la muestra.
+
+Esos expedientes aparecen en Recepción bajo **Expedientes sin acceso a la app**.
+Cuando el paciente vuelve con un correo, **Dar acceso** lo captura, activa la
+cuenta y genera su contraseña temporal. Capturarlo es de recepción y no del
+consultorio: editar datos de filiación ya existentes es `patient:write`, que el
+médico no tiene.
+
+### Relación de atención
+
+El profesional que da de alta a un paciente obtiene relación de atención con él,
+igual que si tuviera una cita. Es una extensión deliberada de la regla 2 del
+§4.2, que no preveía el alta en mostrador: sin ella, el médico crearía el
+expediente y acto seguido se toparía con «no tienes una relación de atención con
+este paciente». No ensancha nada más —sigue siendo solo su especialidad, y
+Psicología sigue sin compartirse jamás— y queda registrado en
+`Patient.registeredById` y en la bitácora.
+
+Los folios (`PAC-00512`) se asignan a partir del más alto que exista, no del
+total de pacientes: así dar de baja un expediente no hace que el siguiente alta
+reclame un folio ya emitido.
+
+---
+
 ## Recursos gráficos pendientes
 
 `public/brand/isotipo.svg` y `public/brand/logo.svg` son **marcadores de

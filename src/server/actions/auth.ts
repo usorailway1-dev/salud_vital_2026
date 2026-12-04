@@ -7,13 +7,12 @@ import {
   attemptLogin,
   destroySession,
   createSession,
-  hashPassword,
   homePathFor,
 } from "@/lib/auth";
 import { audit } from "@/lib/audit";
-import { initialsOf } from "@/lib/format";
 import { randomToken } from "@/lib/crypto";
 import { mailer } from "@/lib/notify";
+import { createPatientAccount } from "@/server/patients";
 
 export type AuthState = { error?: string; notice?: string };
 
@@ -90,48 +89,26 @@ export async function registerAction(
     return { error: "Ya existe una cuenta con ese correo. Inicia sesión." };
   }
 
-  const branch = await prisma.branch.findFirst({ select: { id: true } });
-  const patientCount = await prisma.patient.count();
-
-  const user = await prisma.user.create({
-    data: {
-      email,
-      phone: data.phone.replace(/\D/g, ""),
-      name: data.name.trim(),
-      initials: initialsOf(data.name),
-      avatarColor: "#2F5BA8",
-      passwordHash: await hashPassword(data.password),
-      roles: "PATIENT",
-      branchIds: branch?.id ?? "",
-    },
-  });
-
-  const patient = await prisma.patient.create({
-    data: {
-      userId: user.id,
-      folio: `PAC-${String(500 + patientCount).padStart(5, "0")}`,
-      birthDate: new Date(data.birthDate),
-      sex: data.sex,
-    },
-  });
-
-  // Consentimiento expreso del aviso de privacidad (spec §13).
-  await prisma.consent.create({
-    data: {
-      patientId: patient.id,
-      kind: "PRIVACY_NOTICE",
-      version: "2026-01",
-    },
+  // Mismo camino que el alta en mostrador: un solo sitio asigna folio,
+  // sucursal y consentimiento (ver `src/server/patients.ts`).
+  const created = await createPatientAccount({
+    name: data.name,
+    email,
+    phone: data.phone,
+    birthDate: new Date(data.birthDate),
+    sex: data.sex,
+    password: data.password,
   });
 
   await audit({
-    actorId: user.id,
+    actorId: created.userId,
     action: "REGISTER",
     entityType: "Patient",
-    entityId: patient.id,
+    entityId: created.patientId,
+    detail: { folio: created.folio },
   });
 
-  await createSession(user.id, false);
+  await createSession(created.userId, false);
   redirect("/app");
 }
 

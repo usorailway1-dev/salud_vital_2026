@@ -217,6 +217,45 @@ describe("can() · paciente", () => {
   });
 });
 
+/**
+ * Alta de pacientes en mostrador: la decide el padrón, no un paciente
+ * concreto, porque en ese momento todavía no existe ninguno.
+ */
+describe("can() · alta de pacientes", () => {
+  const padron = { type: "patient-registry" } as const;
+
+  it("la hace recepción y cualquier profesional, sea cual sea su área", () => {
+    expect(can(recepcion, "patient:create", padron).allowed).toBe(true);
+    expect(can(fisio, "patient:create", padron).allowed).toBe(true);
+    expect(can(nutri, "patient:create", padron).allowed).toBe(true);
+  });
+
+  it("no la hacen dirección ni los demás roles de mostrador", () => {
+    expect(can(direccion, "patient:create", padron).allowed).toBe(false);
+    for (const role of ["MARKETING", "PHARMACY", "LAB"] as const) {
+      expect(
+        can({ ...direccion, roles: [role] }, "patient:create", padron).allowed,
+      ).toBe(false);
+    }
+  });
+
+  it("no la hace un paciente", () => {
+    expect(can(paciente, "patient:create", padron).allowed).toBe(false);
+  });
+
+  /*
+   * Abrir el expediente y mantenerlo después son permisos distintos: el
+   * profesional da de alta al que tiene enfrente, pero los datos de filiación
+   * los sostiene recepción.
+   */
+  it("editar los datos del paciente sigue siendo de recepción", () => {
+    const datos = { type: "patient", patientId: "pac-1" } as const;
+    expect(can(recepcion, "patient:write", datos).allowed).toBe(true);
+    expect(can(fisio, "patient:write", datos).allowed).toBe(false);
+    expect(can(fisio, "patient:read", datos).allowed).toBe(true);
+  });
+});
+
 describe("grantIsActive", () => {
   it("acepta 'hasta el alta' (sin fecha de vencimiento)", () => {
     expect(grantIsActive(grant({ expiresAt: null }))).toBe(true);

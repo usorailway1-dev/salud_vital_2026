@@ -45,6 +45,7 @@ model User {
   accessLogs    AccessLog[]    @relation("AccessActor")
   chatMessages  ChatMessage[]
   payments      Payment[]      @relation("Cashier")
+  registeredPatients Patient[] @relation("PatientRegisteredBy")
 
   @@index([email])
 }
@@ -95,9 +96,17 @@ model Patient {
   address          String?
   emergencyContact String?
 
+  /// Quién abrió el expediente: `null` si el paciente se registró solo desde
+  /// la app, o el `User.id` del recepcionista o profesional que lo dio de alta
+  /// en mostrador. Además de la bitácora, da relación de atención al
+  /// profesional que hizo el alta (ver `hasCareRelationship`): si no, abriría
+  /// el expediente que acaba de crear y se encontraría la puerta cerrada.
+  registeredById   String?
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  registeredBy     User?              @relation("PatientRegisteredBy", fields: [registeredById], references: [id], onDelete: SetNull)
   user             User               @relation(fields: [userId], references: [id], onDelete: Cascade)
   paymentMethods   PaymentMethod[]
   appointments     Appointment[]

@@ -40,6 +40,26 @@ export const ADMIN_ONLY_ROLES: Role[] = [
   "LAB",
 ];
 
+// -------------------------------------------------------------------- Sexo
+
+export const SEXES = ["F", "M", "X"] as const;
+export type Sex = (typeof SEXES)[number];
+
+export const SEX_LABEL: Record<Sex, string> = {
+  F: "Femenino",
+  M: "Masculino",
+  X: "Prefiero no decirlo",
+};
+
+/**
+ * Etiqueta a prueba de registros viejos: el campo es un `String` en la base,
+ * no un enum, así que un valor fuera de catálogo se muestra tal cual en vez de
+ * salir como "undefined" en medio del expediente.
+ */
+export function sexLabel(sex: string): string {
+  return SEX_LABEL[sex as Sex] ?? sex;
+}
+
 // ------------------------------------------------------------- Especialidad
 
 export const SPECIALTIES = [

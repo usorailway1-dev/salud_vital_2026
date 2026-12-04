@@ -8,7 +8,7 @@ import { hashPassword, requireUser, type SessionUser } from "@/lib/auth";
 import { actorOf } from "@/lib/access";
 import { audit } from "@/lib/audit";
 import { can } from "@/lib/permissions";
-import { initialsOf, parseHHMM, toHHMM } from "@/lib/format";
+import { avatarColorFor, initialsOf, parseHHMM, toHHMM } from "@/lib/format";
 import {
   ROLES,
   ROOM_KINDS,
@@ -34,15 +34,6 @@ import { fail, type ActionResult } from "@/server/types";
  *  - un servicio o un espacio con citas no se borra, se desactiva;
  *  - las políticas se validan contra los mismos rangos que muestra el panel.
  */
-
-const COLORES_AVATAR = [
-  "#0E3B52",
-  "#2F5BA8",
-  "#1C5470",
-  "#0F7A5E",
-  "#B4540A",
-  "#55677A",
-];
 
 // ------------------------------------------------------------ Autorización
 
@@ -157,7 +148,7 @@ export async function saveStaff(
       data: {
         ...fields,
         passwordHash: await hashPassword(data.password),
-        avatarColor: COLORES_AVATAR[total % COLORES_AVATAR.length],
+        avatarColor: avatarColorFor(total),
       },
     });
   }

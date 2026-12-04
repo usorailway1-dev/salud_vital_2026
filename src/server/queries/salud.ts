@@ -23,6 +23,7 @@ import {
   REFERRAL_VALIDITY_LABEL,
   SPECIALTY_LABEL,
   SPECIALTY_SHORT,
+  sexLabel,
   type DocumentKind,
   type LabStage,
   type ReferralStatus,
@@ -836,12 +837,6 @@ export type ProfileData = {
   }[];
 };
 
-const SEX_LABEL: Record<string, string> = {
-  F: "Femenino",
-  M: "Masculino",
-  X: "Prefiero no decirlo",
-};
-
 /** "14 de mayo de 1992": la fecha de nacimiento sí necesita el año. */
 const BIRTH_DATE_FORMAT = new Intl.DateTimeFormat("es-MX", {
   timeZone: CLINIC_TZ,
@@ -877,7 +872,7 @@ export async function getProfile(
     folio: patient.folio,
     birthLabel: BIRTH_DATE_FORMAT.format(patient.birthDate),
     ageLabel: `${years} años`,
-    sexLabel: SEX_LABEL[patient.sex] ?? patient.sex,
+    sexLabel: sexLabel(patient.sex),
     allergies: patient.allergies,
     address: patient.address,
     emergencyContact: patient.emergencyContact,

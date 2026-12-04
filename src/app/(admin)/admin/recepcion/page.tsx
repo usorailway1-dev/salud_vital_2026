@@ -11,12 +11,15 @@ import { AdminLiveProvider } from "@/components/admin/live-provider";
 import { CheckInStation } from "@/components/admin/recepcion/checkin-station";
 import { ArrivalsList } from "@/components/admin/recepcion/arrivals-list";
 import { DeskBookingButton } from "@/components/admin/recepcion/desk-booking";
+import { NewPatientButton } from "@/components/patients/new-patient-dialog";
+import { AppAccessList } from "@/components/admin/recepcion/app-access-list";
 import {
   canAdmin,
   getDeskBookingOptions,
   getTodayArrivals,
   requireAdminArea,
 } from "@/server/queries/admin";
+import { listPatientsWithoutAppAccess } from "@/server/queries/pacientes";
 
 export const dynamic = "force-dynamic";
 
@@ -25,9 +28,10 @@ export default async function RecepcionPage() {
   const user = await requireAdminArea("recepcion");
   const canWrite = canAdmin(user, "admin:write", "recepcion");
 
-  const [arrivals, options] = await Promise.all([
+  const [arrivals, options, sinAcceso] = await Promise.all([
     getTodayArrivals(),
     getDeskBookingOptions(),
+    canWrite ? listPatientsWithoutAppAccess() : Promise.resolve([]),
   ]);
 
   const arrived = arrivals.filter(
@@ -51,6 +55,7 @@ export default async function RecepcionPage() {
           actions={
             <>
               <LiveIndicator />
+              {canWrite && <NewPatientButton variant="secondary" />}
               {canWrite && <DeskBookingButton options={options} />}
             </>
           }
@@ -110,6 +115,18 @@ export default async function RecepcionPage() {
             </div>
           </Card>
         </div>
+
+        {sinAcceso.length > 0 && (
+          <Card className="p-5">
+            <AdminSectionTitle
+              title="Expedientes sin acceso a la app"
+              description="Se abrieron en mostrador sin correo. Captúraselo cuando vuelvan para que puedan ver sus citas y resultados."
+            />
+            <div className="mt-4">
+              <AppAccessList rows={sinAcceso} />
+            </div>
+          </Card>
+        )}
       </div>
     </AdminLiveProvider>
   );

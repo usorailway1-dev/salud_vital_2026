@@ -315,3 +315,18 @@ export function initialsOf(name: string): string {
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
   return (parts[0][0] + parts[1][0]).toUpperCase();
 }
+
+/** Paleta de avatares de la marca (spec §3.1). */
+export const AVATAR_COLORS = [
+  "#0E3B52",
+  "#2F5BA8",
+  "#1C5470",
+  "#0F7A5E",
+  "#B4540A",
+  "#55677A",
+] as const;
+
+/** Color para un avatar nuevo, repartiendo la paleta por turnos. */
+export function avatarColorFor(index: number): string {
+  return AVATAR_COLORS[Math.abs(Math.trunc(index)) % AVATAR_COLORS.length];
+}

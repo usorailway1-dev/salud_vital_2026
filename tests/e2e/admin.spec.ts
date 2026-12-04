@@ -20,11 +20,31 @@ test.describe("recepción", () => {
     await iniciarSesion(page, CUENTAS.recepcion, /\/admin\/recepcion$/);
   });
 
+  /**
+   * El folio se saca de la propia tabla y no se escribe a mano.
+   *
+   * La semilla pone las citas a horas fijas (12:00, 16:00…) pero el check-in
+   * solo admite una ventana de 4 h antes a 8 h después, así que un folio
+   * escrito en el código funciona o no según la hora a la que se corra la
+   * prueba: de madrugada, ninguna cita del mediodía entra. Tomando la fila que
+   * sí ofrece «Registrar llegada» se prueba lo mismo a cualquier hora.
+   */
   test("registra la llegada capturando el folio del expediente", async ({
     page,
   }) => {
+    const fila = page
+      .getByRole("row")
+      .filter({ has: page.getByRole("button", { name: "Registrar llegada" }) })
+      .first();
+    await expect(fila).toBeVisible();
+
+    const encabezado = (await fila.getByRole("rowheader").textContent()) ?? "";
+    const folio = /PAC-\d{5}/.exec(encabezado)?.[0];
+    expect(folio, "la tabla debe traer alguna cita dentro de la ventana").toBeTruthy();
+    const nombre = encabezado.split("PAC-")[0].trim();
+
     const campo = page.getByLabel(/Folio de la cita o del expediente/i);
-    await campo.fill("PAC-00486");
+    await campo.fill(folio!);
 
     await clicConEfecto(
       () => botonRegistrarLlegada(page).click(),
@@ -34,8 +54,8 @@ test.describe("recepción", () => {
         }),
     );
 
-    await expect(page.getByText("Sofía Ibarra").first()).toBeVisible();
-    await expect(page.getByText(/Gimnasio terapéutico/).first()).toBeVisible();
+    await expect(page.getByText(nombre).first()).toBeVisible();
+    await expect(page.getByText(folio!).first()).toBeVisible();
   });
 
   test("rechaza un folio que no existe", async ({ page }) => {

@@ -48,6 +48,13 @@ export function parseSharedItems(json: string): SharedItemSpec[] {
 /**
  * ¿El profesional tiene relación de atención con el paciente?
  * Cita (pasada o futura) o referencia aceptada (spec §4.2 regla 2).
+ *
+ * Se añade un tercer caso que la spec no contemplaba porque el alta en
+ * mostrador no existía: **haber abierto tú el expediente**. Un médico que da
+ * de alta al paciente que tiene enfrente lo está atendiendo; sin esto crearía
+ * el expediente y acto seguido se toparía con "no tienes una relación de
+ * atención con este paciente". No ensancha nada más: sigue siendo solo su
+ * propia especialidad, y Psicología sigue sin compartirse jamás.
  */
 export async function hasCareRelationship(
   professionalId: string,
@@ -67,7 +74,13 @@ export async function hasCareRelationship(
     },
     select: { id: true },
   });
-  return Boolean(referral);
+  if (referral) return true;
+
+  const alta = await prisma.patient.findFirst({
+    where: { id: patientId, registeredBy: { professional: { id: professionalId } } },
+    select: { id: true },
+  });
+  return Boolean(alta);
 }
 
 /** Referencias que podrían dar acceso a este profesional sobre este paciente. */

@@ -67,7 +67,20 @@ export type PatientResource = {
   patientId: string;
 };
 
-export type Resource = ClinicalResource | AdminResource | PatientResource;
+/**
+ * El padrón de pacientes, no un paciente concreto: es el recurso sobre el que
+ * se decide quién puede abrir un expediente nuevo. Hace falta un tipo aparte
+ * porque en el alta todavía no hay `patientId` al que apuntar.
+ */
+export type PatientRegistryResource = {
+  type: "patient-registry";
+};
+
+export type Resource =
+  | ClinicalResource
+  | AdminResource
+  | PatientResource
+  | PatientRegistryResource;
 
 export type Action =
   | "clinical:read"
@@ -76,6 +89,7 @@ export type Action =
   | "clinical:refer"
   | "patient:read"
   | "patient:write"
+  | "patient:create"
   | "admin:read"
   | "admin:write";
 
@@ -196,6 +210,31 @@ export function can(
         return ALLOW;
       }
       return deny("Sin acceso a los datos de este paciente.");
+    }
+
+    // ------------------------------------------------------- Alta de paciente
+    case "patient-registry": {
+      if (action !== "patient:create") {
+        return deny("Acción no válida sobre el padrón de pacientes.");
+      }
+
+      /*
+       * Quien atiende y quien recibe: cualquier profesional, sin importar su
+       * especialidad, y el mostrador. Abrir un expediente son datos de
+       * filiación, no contenido clínico, así que esto no contradice la regla 7
+       * —recepción sigue sin poder leer una sola nota.
+       *
+       * Dirección queda fuera a propósito: su papel es de lectura
+       * administrativa y un alta suya no corresponde a ninguna atención real.
+       */
+      if (actor.professional) return ALLOW;
+      if (
+        actor.roles.includes("RECEPTION") ||
+        actor.roles.includes("SUPERADMIN")
+      ) {
+        return ALLOW;
+      }
+      return deny("Solo recepción y el personal clínico dan de alta pacientes.");
     }
 
     // --------------------------------------------------------- Administración
