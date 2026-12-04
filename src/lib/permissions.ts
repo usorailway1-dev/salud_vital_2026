@@ -65,6 +65,12 @@ export type AdminResource = {
 export type PatientResource = {
   type: "patient";
   patientId: string;
+  /**
+   * `User.id` de quien abrió el expediente. Solo lo necesita
+   * `patient:grant-access`; el resto de acciones sobre el paciente no miran
+   * quién lo dio de alta.
+   */
+  registeredById?: string | null;
 };
 
 /**
@@ -90,6 +96,7 @@ export type Action =
   | "patient:read"
   | "patient:write"
   | "patient:create"
+  | "patient:grant-access"
   | "admin:read"
   | "admin:write";
 
@@ -194,6 +201,31 @@ export function can(
 
     // ------------------------------------------------------------ Paciente
     case "patient": {
+      /*
+       * Dar acceso a la app es terminar un alta que quedó a medias, no
+       * mantener los datos del paciente, y por eso no sigue la regla de
+       * `patient:write`: además de recepción puede hacerlo **quien abrió el
+       * expediente**, y solo sobre ese paciente.
+       *
+       * Sin esto el profesional que da de alta a alguien sin correo no tiene
+       * ninguna salida: no puede capturarlo él y tampoco puede entrar al panel
+       * de recepción a pedirlo.
+       */
+      if (action === "patient:grant-access") {
+        if (
+          actor.roles.includes("RECEPTION") ||
+          actor.roles.includes("SUPERADMIN")
+        ) {
+          return ALLOW;
+        }
+        if (resource.registeredById && resource.registeredById === actor.id) {
+          return ALLOW;
+        }
+        return deny(
+          "Solo recepción o quien abrió el expediente pueden darle acceso a la app.",
+        );
+      }
+
       if (actor.patientId === resource.patientId) return ALLOW;
       if (actor.professional) {
         // Datos de filiación: el profesional tratante los necesita.

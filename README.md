@@ -258,11 +258,19 @@ traigan: consigue que alguien escriba `no@tiene.com` para poder seguir.
   reservado `sin-correo.saludvital.local`, que jamás resuelve; ninguna pantalla
   la muestra.
 
-Esos expedientes aparecen en Recepción bajo **Expedientes sin acceso a la app**.
-Cuando el paciente vuelve con un correo, **Dar acceso** lo captura, activa la
-cuenta y genera su contraseña temporal. Capturarlo es de recepción y no del
-consultorio: editar datos de filiación ya existentes es `patient:write`, que el
-médico no tiene.
+El correo se puede capturar en tres momentos, porque en los tres aparece:
+
+- **Al instante**, en el propio resumen del alta: «Capturar correo ahora».
+- **Después**, desde la lista de expedientes del profesional, en la fila del
+  paciente («Dar acceso a la app»).
+- **En mostrador**, en Recepción, bajo **Expedientes sin acceso a la app**.
+
+Lo puede hacer recepción sobre cualquier expediente, y **quien abrió el
+expediente** sobre el suyo. Es el permiso `patient:grant-access`, distinto de
+`patient:write`: terminar un alta que quedó a medias no es lo mismo que
+mantener después los datos de filiación, que sigue siendo solo de recepción. Si
+solo pudiera recepción, el profesional que da de alta a alguien sin correo se
+quedaría sin salida, porque no puede entrar al panel administrativo.
 
 ### Relación de atención
 

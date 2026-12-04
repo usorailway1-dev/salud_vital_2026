@@ -243,6 +243,97 @@ test.describe("un médico da de alta al paciente que atiende", () => {
   });
 });
 
+/*
+ * El agujero que destapó la primera prueba en producción: el médico abría el
+ * expediente sin correo y después no tenía por dónde capturarlo. No puede
+ * entrar al panel de recepción, así que el pendiente era suyo y sin salida.
+ */
+test.describe("el médico completa el correo que faltó", () => {
+  test.beforeAll(resembrar);
+
+  test("lo captura en el mismo resumen del alta", async ({ page }) => {
+    await iniciarSesion(page, CUENTAS.medico, /\/pro/);
+    await page.goto("/pro/pacientes");
+
+    await abrirFormulario(page);
+    await llenarFormulario(page, {
+      nombre: "Lucía Barrera Nieto",
+      nacimiento: "1991-02-08",
+    });
+
+    await clicConEfecto(
+      () => dialogo(page).getByRole("button", { name: "Abrir expediente" }).click(),
+      () => esperarToast(page, /abierto/),
+    );
+
+    await clicConEfecto(
+      () => dialogo(page).getByRole("button", { name: "Capturar correo ahora" }).click(),
+      () => expect(dialogo(page).getByLabel("Correo del paciente")).toBeVisible(),
+    );
+
+    const correo = "lucia.barrera@example.com";
+    await dialogo(page).getByLabel("Correo del paciente").fill(correo);
+    await clicConEfecto(
+      () => dialogo(page).getByRole("button", { name: "Dar acceso" }).click(),
+      () => esperarToast(page, /ya puede entrar/),
+    );
+
+    const clave = await claveTemporal(page);
+    expect(clave).toMatch(/^Vital-/);
+
+    await entrarCon(page, correo, clave);
+    await page.waitForURL(/\/app$/);
+  });
+
+  test("y si lo deja pendiente, lo resuelve desde su lista", async ({ page }) => {
+    await iniciarSesion(page, CUENTAS.medico, /\/pro/);
+    await page.goto("/pro/pacientes");
+
+    await abrirFormulario(page);
+    await llenarFormulario(page, {
+      nombre: "Esteban Quiroga Mena",
+      nacimiento: "1980-07-19",
+    });
+
+    await clicConEfecto(
+      () => dialogo(page).getByRole("button", { name: "Abrir expediente" }).click(),
+      () => esperarToast(page, /abierto/),
+    );
+    await dialogo(page).getByRole("button", { name: "Dar de alta a otro" }).click();
+    await page.getByRole("button", { name: "Cancelar" }).click();
+
+    const fila = page
+      .getByRole("listitem")
+      .filter({ hasText: "Esteban Quiroga Mena" })
+      .first();
+    await expect(fila).toBeVisible({ timeout: 10_000 });
+
+    await clicConEfecto(
+      () => fila.getByRole("button", { name: "Dar acceso a la app" }).click(),
+      () => expect(dialogo(page).getByLabel("Correo del paciente")).toBeVisible(),
+    );
+
+    await dialogo(page)
+      .getByLabel("Correo del paciente")
+      .fill("esteban.quiroga@example.com");
+    await clicConEfecto(
+      () => dialogo(page).getByRole("button", { name: "Dar acceso" }).click(),
+      () => esperarToast(page, /ya puede entrar/),
+    );
+
+    await claveTemporal(page);
+    await dialogo(page).getByRole("button", { name: "Listo" }).click();
+
+    // Resuelto el pendiente, el botón desaparece de su fila.
+    await expect(
+      page
+        .getByRole("listitem")
+        .filter({ hasText: "Esteban Quiroga Mena" })
+        .getByRole("button", { name: "Dar acceso a la app" }),
+    ).toHaveCount(0, { timeout: 10_000 });
+  });
+});
+
 test.describe("quién no puede dar de alta", () => {
   test.beforeAll(resembrar);
 

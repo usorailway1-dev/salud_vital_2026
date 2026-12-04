@@ -5,6 +5,7 @@ import { checkClinicalAccess, parseSharedItems } from "@/lib/access";
 import type { SessionUser } from "@/lib/auth";
 import { signedUrl } from "@/lib/storage";
 import { age, dayKey, endOfDay, startOfDay, time } from "@/lib/format";
+import { isPlaceholderEmail } from "@/lib/patients";
 import {
   DOCUMENT_KIND_LABEL,
   SPECIALTIES,
@@ -637,6 +638,12 @@ async function relatedPatientIds(professionalId: string): Promise<string[]> {
 export type PatientListItem = PatientHit & {
   lastVisit: string | null;
   nextVisit: string | null;
+  /**
+   * El expediente se abrió sin correo y el paciente aún no puede entrar a la
+   * app. Se marca aquí para que quien hizo el alta pueda cerrar el pendiente
+   * desde su propia lista: no tiene acceso al panel de recepción.
+   */
+  needsAppAccess: boolean;
 };
 
 /** Listado completo de expedientes del profesional (spec §8, "Expedientes"). */
@@ -653,7 +660,14 @@ export async function listMyPatients(
   const patients = await prisma.patient.findMany({
     where: { id: { in: related } },
     include: {
-      user: { select: { name: true, initials: true, avatarColor: true } },
+      user: {
+        select: {
+          name: true,
+          initials: true,
+          avatarColor: true,
+          email: true,
+        },
+      },
       appointments: {
         where: { professionalId: pro.id },
         orderBy: { startsAt: "asc" },
@@ -690,6 +704,7 @@ export async function listMyPatients(
         }`,
         lastVisit: past.length > 0 ? past[past.length - 1].startsAt.toISOString() : null,
         nextVisit: future.length > 0 ? future[0].startsAt.toISOString() : null,
+        needsAppAccess: isPlaceholderEmail(p.user.email),
       };
     })
     .sort((a, b) => a.name.localeCompare(b.name, "es-MX"));

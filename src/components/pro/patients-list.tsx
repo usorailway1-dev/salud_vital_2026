@@ -6,6 +6,7 @@ import { useId, useMemo, useState } from "react";
 import { shortDateTime } from "@/lib/format";
 import { Avatar, EmptyState } from "@/components/ui/primitives";
 import { IconSearch, IconUsers } from "@/components/ui/icons";
+import { GrantAccessDialog } from "@/components/patients/grant-access-form";
 import type { PatientListItem } from "@/server/queries/pro";
 
 /**
@@ -16,6 +17,7 @@ import type { PatientListItem } from "@/server/queries/pro";
 export function PatientsList({ patients }: { patients: PatientListItem[] }) {
   const inputId = useId();
   const [term, setTerm] = useState("");
+  const [sinAcceso, setSinAcceso] = useState<PatientListItem | null>(null);
 
   const filtered = useMemo(() => {
     const needle = term.trim().toLocaleLowerCase("es-MX");
@@ -73,10 +75,13 @@ export function PatientsList({ patients }: { patients: PatientListItem[] }) {
       ) : (
         <ul className="sv-card divide-y divide-line overflow-hidden" role="list">
           {filtered.map((patient) => (
-            <li key={patient.id}>
+            <li
+              key={patient.id}
+              className="flex flex-wrap items-center gap-2 pr-3 transition-colors hover:bg-bg"
+            >
               <Link
                 href={`/pro/pacientes/${patient.id}`}
-                className="flex flex-wrap items-center gap-3 px-4 py-3.5 transition-colors hover:bg-bg"
+                className="flex min-w-0 flex-1 flex-wrap items-center gap-3 px-4 py-3.5"
               >
                 <Avatar
                   initials={patient.initials}
@@ -99,9 +104,30 @@ export function PatientsList({ patients }: { patients: PatientListItem[] }) {
                       : "Sin visitas registradas"}
                 </span>
               </Link>
+
+              {/*
+                Fuera del enlace, no dentro: un botón anidado en un enlace no
+                es HTML válido y el teclado se lo salta.
+              */}
+              {patient.needsAppAccess && (
+                <button
+                  type="button"
+                  onClick={() => setSinAcceso(patient)}
+                  className="sv-btn sv-btn-secondary h-10 min-h-10 shrink-0 px-3 text-[12px]"
+                >
+                  Dar acceso a la app
+                </button>
+              )}
             </li>
           ))}
         </ul>
+      )}
+
+      {sinAcceso && (
+        <GrantAccessDialog
+          patient={sinAcceso}
+          onClose={() => setSinAcceso(null)}
+        />
       )}
     </div>
   );

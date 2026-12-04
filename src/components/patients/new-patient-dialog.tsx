@@ -11,13 +11,11 @@ import { Avatar, Badge, Notice, Spinner } from "@/components/ui/primitives";
 import { Dialog } from "@/components/ui/sheet";
 import { Checkbox, Field, SubmitButton } from "@/components/ui/controls";
 import { useToast } from "@/components/ui/toast";
+import { IconAlert, IconInfo, IconUser } from "@/components/ui/icons";
 import {
-  IconAlert,
-  IconCheck,
-  IconClipboard,
-  IconInfo,
-  IconUser,
-} from "@/components/ui/icons";
+  ClaveTemporal,
+  GrantAccessForm,
+} from "@/components/patients/grant-access-form";
 import { createPatient, lookForDuplicates } from "@/server/actions/pacientes";
 import type { PatientMatch } from "@/server/queries/pacientes";
 
@@ -450,50 +448,49 @@ function ResumenDelAlta({ resultado }: { resultado: Resultado }) {
           </p>
         </div>
       ) : (
-        <Notice tone="info" icon={<IconUser size={16} />}>
-          El expediente quedó abierto sin correo, así que el paciente todavía no
-          puede entrar a la app. Cuando traiga uno, captúraselo desde su
-          expediente para darle acceso.
-        </Notice>
+        <SinCorreo resultado={resultado} />
       )}
     </div>
   );
 }
 
-function ClaveTemporal({ valor }: { valor: string }) {
-  const toast = useToast();
-  const [copiado, setCopiado] = useState(false);
+/**
+ * Qué hacer con un expediente que nació sin correo.
+ *
+ * La captura se ofrece aquí mismo porque este es el momento en que el personal
+ * se entera de que falta, y muchas veces el paciente lo tiene a mano: mandarlo
+ * a buscar otra pantalla es perder el dato.
+ */
+function SinCorreo({ resultado }: { resultado: Resultado }) {
+  const [capturando, setCapturando] = useState(false);
 
-  const copiar = async () => {
-    try {
-      await navigator.clipboard.writeText(valor);
-      setCopiado(true);
-      setTimeout(() => setCopiado(false), 2000);
-    } catch {
-      // Sin portapapeles —navegador viejo o sin HTTPS— la contraseña sigue
-      // a la vista, que es lo que de verdad importa.
-      toast.error("No se pudo copiar. Anótala de la pantalla.");
-    }
-  };
+  if (capturando) {
+    return (
+      <GrantAccessForm
+        patientId={resultado.patientId}
+        patientName={resultado.name}
+      />
+    );
+  }
 
   return (
-    <div className="mt-2.5 flex items-center gap-2">
-      <code className="flex-1 select-all rounded-[12px] border border-line-2 bg-white px-3 py-2.5 font-mono text-[16px] font-bold tracking-wide text-navy">
-        {valor}
-      </code>
+    <div className="space-y-3">
+      <Notice tone="info" icon={<IconUser size={16} />}>
+        El expediente quedó abierto sin correo, así que el paciente todavía no
+        puede entrar a la app. Puedes capturarlo ahora o dejarlo pendiente.
+      </Notice>
       <button
         type="button"
-        onClick={copiar}
-        className={cn(
-          "sv-press flex h-11 min-h-11 shrink-0 items-center gap-1.5 rounded-[12px] border px-3 text-[12.5px] font-semibold",
-          copiado
-            ? "border-green bg-green-bg text-green"
-            : "border-line-2 bg-white text-navy",
-        )}
+        onClick={() => setCapturando(true)}
+        className="sv-btn sv-btn-secondary h-11 min-h-11 px-4 text-[13px]"
       >
-        {copiado ? <IconCheck size={15} /> : <IconClipboard size={15} />}
-        {copiado ? "Copiada" : "Copiar"}
+        Capturar correo ahora
       </button>
+      <p className="text-[12px] leading-relaxed text-muted">
+        Si lo dejas pendiente, el expediente aparece en Recepción bajo
+        «Expedientes sin acceso a la app», y también en tu lista de expedientes,
+        hasta que alguien lo capture.
+      </p>
     </div>
   );
 }

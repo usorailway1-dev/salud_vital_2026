@@ -256,6 +256,63 @@ describe("can() · alta de pacientes", () => {
   });
 });
 
+/**
+ * Dar acceso a la app es terminar un alta que quedó a medias. Si solo lo
+ * pudiera hacer recepción, el profesional que da de alta a alguien sin correo
+ * se quedaría sin salida: no puede capturarlo él y tampoco entra al panel.
+ */
+describe("can() · dar acceso a la app", () => {
+  const expediente = (registeredById: string | null) =>
+    ({ type: "patient", patientId: "pac-9", registeredById }) as const;
+
+  it("lo hace recepción con cualquier expediente", () => {
+    expect(
+      can(recepcion, "patient:grant-access", expediente(null)).allowed,
+    ).toBe(true);
+  });
+
+  it("lo hace quien abrió el expediente", () => {
+    expect(
+      can(fisio, "patient:grant-access", expediente(fisio.id)).allowed,
+    ).toBe(true);
+  });
+
+  it("no lo hace un profesional sobre un expediente que no abrió", () => {
+    expect(
+      can(fisio, "patient:grant-access", expediente(nutri.id)).allowed,
+    ).toBe(false);
+    expect(
+      can(fisio, "patient:grant-access", expediente(null)).allowed,
+    ).toBe(false);
+  });
+
+  /*
+   * Dirección no figura nunca como autora de un alta —`patient:create` se lo
+   * niega—, así que lo que hay que comprobar es que tampoco se cuele por la
+   * puerta de recepción.
+   */
+  it("no lo hace dirección", () => {
+    expect(
+      can(direccion, "patient:grant-access", expediente(null)).allowed,
+    ).toBe(false);
+    expect(
+      can(direccion, "patient:grant-access", expediente("u-dani")).allowed,
+    ).toBe(false);
+  });
+
+  /* El paciente tiene paso libre sobre su propio recurso para todo lo demás;
+   * esta acción se decide antes, o se daría acceso a sí mismo. */
+  it("no lo hace el propio paciente", () => {
+    expect(
+      can(paciente, "patient:grant-access", {
+        type: "patient",
+        patientId: "pac-1",
+        registeredById: null,
+      }).allowed,
+    ).toBe(false);
+  });
+});
+
 describe("grantIsActive", () => {
   it("acepta 'hasta el alta' (sin fecha de vencimiento)", () => {
     expect(grantIsActive(grant({ expiresAt: null }))).toBe(true);

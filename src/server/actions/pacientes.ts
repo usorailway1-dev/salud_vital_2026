@@ -43,23 +43,57 @@ async function requireIntake(): Promise<SessionUser | { error: string }> {
   return user;
 }
 
+type PacientePendiente = {
+  id: string;
+  userId: string;
+  folio: string;
+  email: string;
+};
+
 /**
- * Editar los datos de un expediente ya abierto es otra cosa que abrirlo: lo
- * hace recepción, no el consultorio (`can()` sobre el recurso `patient`). Por
- * eso capturar el correo que faltaba no reutiliza el permiso del alta.
+ * Comprueba que se puede dar acceso a la app a este expediente y lo devuelve.
+ *
+ * El permiso es `patient:grant-access`, no `patient:write`: capturar el correo
+ * que faltó es terminar el alta, y lo puede hacer tanto recepción como quien
+ * abrió el expediente. Mantener después los datos de filiación sí sigue siendo
+ * solo de recepción.
  */
-async function requirePatientWrite(
+async function requireGrantAccess(
   patientId: string,
-): Promise<SessionUser | { error: string }> {
+): Promise<
+  { user: SessionUser; patient: PacientePendiente } | { error: string }
+> {
   const user = await requireUser();
-  const decision = can(actorOf(user), "patient:write", {
+  const patient = await prisma.patient.findUnique({
+    where: { id: patientId },
+    select: {
+      id: true,
+      userId: true,
+      folio: true,
+      registeredById: true,
+      user: { select: { email: true } },
+    },
+  });
+  if (!patient) return { error: "Ese expediente ya no existe." };
+
+  const decision = can(actorOf(user), "patient:grant-access", {
     type: "patient",
     patientId,
+    registeredById: patient.registeredById,
   });
   if (!decision.allowed) {
-    return { error: decision.reason ?? "No puedes editar este expediente." };
+    return { error: decision.reason ?? "No puedes dar acceso a este expediente." };
   }
-  return user;
+
+  return {
+    user,
+    patient: {
+      id: patient.id,
+      userId: patient.userId,
+      folio: patient.folio,
+      email: patient.user.email,
+    },
+  };
 }
 
 function isDenied(value: unknown): value is { error: string } {
@@ -295,20 +329,15 @@ export async function invitePatientToApp(input: {
 }): Promise<
   ActionResult<{ temporaryPassword: string; folio: string; message: string }>
 > {
-  const user = await requirePatientWrite(input.patientId);
-  if (isDenied(user)) return fail(user.error);
+  const acceso = await requireGrantAccess(input.patientId);
+  if (isDenied(acceso)) return fail(acceso.error);
+  const { user, patient } = acceso;
 
   const parsed = z.email("Ese correo no parece válido.").safeParse(input.email.trim());
   if (!parsed.success) return fail("Ese correo no parece válido.");
   const email = parsed.data.toLowerCase();
 
-  const patient = await prisma.patient.findUnique({
-    where: { id: input.patientId },
-    select: { id: true, userId: true, folio: true, user: { select: { email: true } } },
-  });
-  if (!patient) return fail("Ese expediente ya no existe.");
-
-  if (!isPlaceholderEmail(patient.user.email)) {
+  if (!isPlaceholderEmail(patient.email)) {
     return fail("Este expediente ya tiene un correo registrado.");
   }
 
