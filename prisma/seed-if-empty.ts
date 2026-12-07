@@ -24,16 +24,28 @@ async function main() {
   });
 
   const usuarios = await prisma.user.count();
-  await prisma.$disconnect();
 
   if (usuarios > 0) {
     console.info(`· La base ya tiene ${usuarios} usuarios: no se siembra nada.`);
+
+    /*
+     * El catálogo de Fisioterapia sí se pone al día en cada arranque, aunque
+     * la base tenga datos. No es escenario de demostración: son los ejercicios
+     * y los protocolos con los que trabaja la clínica, y tienen que llegar a
+     * producción, donde el seed de demostración no vuelve a correr nunca. El
+     * sembrador es idempotente y respeta lo que la clínica haya validado o
+     * sustituido.
+     */
+    const { seedCatalogoFisio } = await import("./seed-catalogo");
+    await seedCatalogoFisio(prisma);
+    await prisma.$disconnect();
     return;
   }
 
+  await prisma.$disconnect();
   console.info("· Base vacía: cargando el escenario de demostración…");
   // Se importa aquí y no arriba para no abrir dos conexiones ni ejecutar el
-  // seed por el simple hecho de cargar este archivo.
+  // seed por el simple hecho de cargar este archivo. Incluye el catálogo.
   await import("./seed");
 }
 

@@ -103,8 +103,16 @@ export async function seedCatalogoFisio(prisma: Cliente): Promise<void> {
       const origen = path.join(ILUSTRACIONES, `${fila.slug}.png`);
       if (await existe(origen)) {
         const ruta = path.join(raiz, key);
-        await mkdir(path.dirname(ruta), { recursive: true });
-        await copyFile(origen, ruta);
+        /*
+         * Solo se copia lo que falta. Esto corre en cada arranque del
+         * contenedor —que se reinicia por un fallo o un cambio de variable,
+         * no solo al desplegar— y copiar las 296 ilustraciones cada vez no
+         * aporta nada.
+         */
+        if (!(await existe(ruta))) {
+          await mkdir(path.dirname(ruta), { recursive: true });
+          await copyFile(origen, ruta);
+        }
         imageKey = key;
       }
     }
