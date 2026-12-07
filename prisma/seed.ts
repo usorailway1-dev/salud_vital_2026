@@ -13,6 +13,7 @@ import { randomBytes, createHash } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { renderSeedLabReport } from "./seed-lab-report";
+import { seedCatalogoFisio } from "./seed-catalogo";
 import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
 import { PrismaClient } from "../src/generated/prisma/client";
 import { clinicWallTime, dayKey, startOfDay } from "../src/lib/format";
@@ -128,6 +129,8 @@ async function wipe() {
     "exerciseLog",
     "programExercise",
     "exerciseProgram",
+    "routineTemplateItem",
+    "routineTemplate",
     "exercise",
     "nutritionPlan",
     "mealPhoto",
@@ -2249,6 +2252,15 @@ async function main() {
     ],
   });
 
+  // ------------------------------------- Catálogo de Fisioterapia (PROET)
+
+  /*
+   * Va al final: las plantillas apuntan a ejercicios, y los cinco ejercicios
+   * de la rutina de ejemplo ya existen a estas alturas. El sembrador reconoce
+   * por nombre los que ya están, así que no los duplica.
+   */
+  await seedCatalogoFisio(prisma);
+
   // ------------------------------------------------------------ Resumen
 
   const counts = {
@@ -2257,6 +2269,8 @@ async function main() {
     profesionales: await prisma.professional.count(),
     citas: await prisma.appointment.count(),
     pagos: await prisma.payment.count(),
+    ejercicios: await prisma.exercise.count(),
+    plantillas: await prisma.routineTemplate.count(),
   };
 
   console.info("\n✔ Seed completo");

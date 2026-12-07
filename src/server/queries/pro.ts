@@ -6,6 +6,7 @@ import type { SessionUser } from "@/lib/auth";
 import { signedUrl } from "@/lib/storage";
 import { age, dayKey, endOfDay, startOfDay, time } from "@/lib/format";
 import { isPlaceholderEmail } from "@/lib/patients";
+import { exerciseRegionLabel } from "@/lib/exercise-region";
 import {
   DOCUMENT_KIND_LABEL,
   SPECIALTIES,
@@ -784,9 +785,10 @@ export type ProgramExerciseDTO = {
   name: string;
   sets: number;
   repsOrTime: string;
-  rest: string;
+  rest: string | null;
   rhythm: string | null;
   side: string | null;
+  notes: string | null;
   /** % de días activos en los que el paciente lo marcó hecho. */
   adherence: number | null;
 };
@@ -823,7 +825,8 @@ export type OwnRecordDTO = {
   prescriptions: PrescriptionDTO[];
   labStudies: LabStudyDTO[];
   program: ProgramDTO | null;
-  exerciseCatalog: { id: string; name: string; durationLabel: string }[];
+  exerciseCatalog: ExerciseCatalogItem[];
+  routineTemplates: RoutineTemplateOption[];
 };
 
 export type PatientHeaderDTO = {
@@ -1077,13 +1080,10 @@ async function loadOwnRecord(
 
   const program =
     specialty === "FISIO" ? await loadProgram(record.id) : null;
-  const exerciseCatalog =
+  const [exerciseCatalog, routineTemplates] =
     specialty === "FISIO"
-      ? await prisma.exercise.findMany({
-          orderBy: { name: "asc" },
-          select: { id: true, name: true, durationLabel: true },
-        })
-      : [];
+      ? await Promise.all([loadExerciseCatalog(), loadRoutineTemplates()])
+      : [[], []];
 
   return {
     recordId: record.id,
@@ -1158,10 +1158,78 @@ async function loadOwnRecord(
     })),
     program,
     exerciseCatalog,
+    routineTemplates,
   };
 }
 
 /** Rutina vigente con adherencia real por ejercicio (spec §8.2). */
+export type ExerciseCatalogItem = {
+  id: string;
+  name: string;
+  durationLabel: string;
+  region: string | null;
+  regionLabel: string;
+  /** Ilustración del ejercicio, ya firmada. */
+  imageUrl: string | null;
+  /** `true` si la ilustración todavía no la ha validado la clínica. */
+  mediaProvisional: boolean;
+};
+
+export type RoutineTemplateOption = {
+  id: string;
+  name: string;
+  description: string | null;
+  exerciseCount: number;
+  /** `true` si la guardó este profesional, no el catálogo de la clínica. */
+  mine: boolean;
+};
+
+async function loadExerciseCatalog(): Promise<ExerciseCatalogItem[]> {
+  const exercises = await prisma.exercise.findMany({
+    orderBy: { name: "asc" },
+    select: {
+      id: true,
+      name: true,
+      durationLabel: true,
+      region: true,
+      imageKey: true,
+      mediaStatus: true,
+    },
+  });
+
+  return exercises.map((exercise) => ({
+    id: exercise.id,
+    name: exercise.name,
+    durationLabel: exercise.durationLabel,
+    region: exercise.region,
+    regionLabel: exerciseRegionLabel(exercise.region),
+    imageUrl: exercise.imageKey ? signedUrl(exercise.imageKey) : null,
+    mediaProvisional: exercise.mediaStatus === "PROVISIONAL",
+  }));
+}
+
+async function loadRoutineTemplates(): Promise<RoutineTemplateOption[]> {
+  const templates = await prisma.routineTemplate.findMany({
+    where: { active: true },
+    orderBy: { name: "asc" },
+    select: {
+      id: true,
+      name: true,
+      description: true,
+      source: true,
+      _count: { select: { items: true } },
+    },
+  });
+
+  return templates.map((template) => ({
+    id: template.id,
+    name: template.name,
+    description: template.description,
+    exerciseCount: template._count.items,
+    mine: template.source === "PROFESSIONAL",
+  }));
+}
+
 async function loadProgram(recordId: string): Promise<ProgramDTO | null> {
   const program = await prisma.exerciseProgram.findFirst({
     where: { recordId, active: true },
@@ -1201,6 +1269,7 @@ async function loadProgram(recordId: string): Promise<ProgramDTO | null> {
         rest: pe.rest,
         rhythm: pe.rhythm,
         side: pe.side,
+        notes: pe.notes,
         adherence: activeDays > 0 ? Math.round((done / activeDays) * 100) : null,
       };
     }),

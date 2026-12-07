@@ -288,6 +288,69 @@ reclame un folio ya emitido.
 
 ---
 
+## Plantillas de rutina de Fisioterapia
+
+El fisioterapeuta ya no arma cada rutina desde cero. En el expediente, pestaña
+**Ejercicios**:
+
+1. **Partir de una plantilla** carga un protocolo preparado («Protocolo
+   Lumbalgia», «Escoliosis», «Rehabilitación de esguince de tobillo»…).
+2. Se quitan y se añaden ejercicios **para ese paciente**, y se ajustan series,
+   dosis, descanso y una nota.
+3. **Enviar rutina a la app** guarda el `ExerciseProgram` del expediente y se
+   lo notifica al paciente.
+
+**La plantilla no se modifica.** Lo que se ajusta es la rutina de ese paciente.
+Si la variante merece reutilizarse, **Guardar como plantilla** la deja
+disponible, marcada como tuya; las del catálogo de la clínica no se pueden
+sobrescribir, porque son protocolos compartidos.
+
+Es deliberado que guardar sea un paso aparte y no automático. En PROET, de
+donde vienen estos datos, cada rutina ajustada se guardaba como plantilla
+nueva: su listado tiene hoy 123 entradas con nombre de paciente y los
+protocolos buenos acabaron renombrados con `-bkp` para no perderse entre el
+ruido.
+
+### El catálogo
+
+Son 296 ejercicios importados de PROET, clasificados por zona del cuerpo
+(`src/lib/exercise-region.ts`, deducida del nombre y corregible a mano). El
+buscador del selector filtra por nombre y por zona: con un `<select>` de 296
+opciones no se puede trabajar.
+
+Para regenerar el catálogo desde un volcado nuevo:
+
+```bash
+npx tsx prisma/extraer-catalogo.ts ../proet-datos/datos.json   # depura
+npm run seed                                                    # siembra
+```
+
+El volcado original **no se versiona** y está en `.gitignore`: 123 de sus 141
+programas se titulan con el nombre de un paciente real de otra clínica. Lo que
+se versiona es `prisma/catalogo-fisio.json`, que solo tiene nombres de
+ejercicio y contenido de plantillas.
+
+### Ilustraciones sin validar
+
+Las imágenes que acompañan a los ejercicios importados son **dibujos generados
+y nadie los ha revisado**. Varios no representan el movimiento: el de «rotación
+del cuello a la derecha» es una cara mirando al frente.
+
+Por eso van marcadas como `PROVISIONAL` y el aviso aparece en los tres sitios
+donde alguien podría confiarse:
+
+- al armar la rutina, el fisioterapeuta ve cuántos ejercicios la llevan;
+- en el catálogo de Configuración hay un filtro **Sin validar (n)** que es la
+  lista de trabajo para sustituirlas;
+- el paciente lee, pegado a la ilustración, que es orientativa y que se guíe
+  por las indicaciones escritas.
+
+Al subir material propio desde Configuración el ejercicio deja de estar
+marcado. **Antes de enseñar la app a un paciente real hay que sustituir al
+menos las de los ejercicios que se prescriban.**
+
+---
+
 ## Recursos gráficos pendientes
 
 `public/brand/isotipo.svg` y `public/brand/logo.svg` son **marcadores de

@@ -174,8 +174,10 @@ export function RecordWorkspace({ data }: { data: RecordPage }) {
             {tab === "ejercicios" && (
               <TabExercises
                 patientId={patient.id}
+                patientName={patient.name}
                 program={own.program}
                 catalog={own.exerciseCatalog}
+                templates={own.routineTemplates}
               />
             )}
             {tab === "recetas" && (

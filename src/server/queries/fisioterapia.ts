@@ -98,6 +98,16 @@ export type RoutineExercise = {
   instructions: string;
   /** URL firmada del MP4; `null` si el ejercicio no trae video. */
   videoUrl: string | null;
+  /** Ilustración fija; carga antes que el video y sirve sin conexión buena. */
+  imageUrl: string | null;
+  /**
+   * La ilustración viene del catálogo importado y nadie la ha validado.
+   * El paciente tiene que saberlo: algunos dibujos no representan el
+   * movimiento, y copiar el dibujo equivocado puede hacerle daño.
+   */
+  mediaProvisional: boolean;
+  /** Matiz que escribió el fisioterapeuta para este paciente. */
+  notes: string | null;
   /** Chips de dosis: "3 series", "12 reps", "Descanso 45 s". */
   chips: string[];
   /** Los 3 datos del bottom sheet. */
@@ -127,8 +137,8 @@ function isDuration(text: string): boolean {
   return /^\d/.test(text.trim());
 }
 
-function restChipOf(rest: string): string | null {
-  const value = rest.trim();
+function restChipOf(rest: string | null): string | null {
+  const value = rest?.trim();
   if (!value) return null;
   return isDuration(value) ? `Descanso ${value}` : value;
 }
@@ -150,16 +160,20 @@ function doseFact(repsOrTime: string): RoutineFact {
 /**
  * Tercer dato del sheet: el descanso cuando es una duración real; si no, lo
  * que distinga al ejercicio (ritmo o lado), como pide la spec §7.5.
+ *
+ * El descanso casi nunca viene —de 875 prescripciones reales de la clínica
+ * solo 8 lo anotaban—, así que lo normal es caer en el ritmo o el lado.
  */
 function thirdFact(item: {
-  rest: string;
+  rest: string | null;
   rhythm: string | null;
   side: string | null;
 }): RoutineFact {
-  if (isDuration(item.rest)) return { label: "Descanso", value: item.rest };
+  const rest = item.rest?.trim() ?? "";
+  if (isDuration(rest)) return { label: "Descanso", value: rest };
   if (item.rhythm) return { label: "Ritmo", value: item.rhythm };
   if (item.side) return { label: "Lado", value: item.side };
-  return { label: "Descanso", value: item.rest.trim() || "Sin descanso" };
+  return { label: "Descanso", value: rest || "Libre" };
 }
 
 export async function getTodayRoutine(
@@ -199,6 +213,9 @@ export async function getTodayRoutine(
     durationLabel: item.exercise.durationLabel,
     instructions: item.exercise.instructions,
     videoUrl: item.exercise.videoKey ? signedUrl(item.exercise.videoKey) : null,
+    imageUrl: item.exercise.imageKey ? signedUrl(item.exercise.imageKey) : null,
+    mediaProvisional: item.exercise.mediaStatus === "PROVISIONAL",
+    notes: item.notes,
     chips: [
       `${item.sets} ${item.sets === 1 ? "serie" : "series"}`,
       item.repsOrTime.trim(),

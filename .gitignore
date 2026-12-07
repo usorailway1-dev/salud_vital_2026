@@ -56,3 +56,9 @@ playwright-report/
 capturas/
 # Configuración local de herramientas, no del proyecto.
 .claude/
+
+# Volcado original de PROET: sus 141 programas se titulan con el nombre de un
+# paciente real. Nunca entra al repositorio; lo que se versiona es el catálogo
+# ya depurado, `prisma/catalogo-fisio.json` (ver prisma/extraer-catalogo.ts).
+proet-datos/
+*PROET*.zip

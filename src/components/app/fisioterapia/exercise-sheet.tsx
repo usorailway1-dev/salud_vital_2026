@@ -2,10 +2,12 @@
 
 import { useState } from "react";
 
+import Image from "next/image";
+
 import { cn } from "@/lib/cn";
-import { Badge } from "@/components/ui/primitives";
+import { Badge, Notice } from "@/components/ui/primitives";
 import { BottomSheet } from "@/components/ui/sheet";
-import { IconPlay } from "@/components/ui/icons";
+import { IconAlert, IconPlay } from "@/components/ui/icons";
 import type { RoutineExercise } from "@/server/queries/fisioterapia";
 
 /**
@@ -68,6 +70,15 @@ export function ExerciseSheet({
             onError={() => setVideoFailed(true)}
             className="aspect-video w-full rounded-[14px] bg-navy"
           />
+        ) : exercise.imageUrl ? (
+          <Image
+            src={exercise.imageUrl}
+            alt={`Ilustración de ${exercise.name}`}
+            width={800}
+            height={600}
+            unoptimized
+            className="aspect-video w-full rounded-[14px] bg-bg-2 object-contain"
+          />
         ) : (
           <div className="flex aspect-video w-full flex-col items-center justify-center gap-2 rounded-[14px] bg-bg-2 px-6 text-center text-muted">
             <IconPlay size={22} />
@@ -77,6 +88,18 @@ export function ExerciseSheet({
                 : "Este ejercicio todavía no tiene video. Sigue las indicaciones de abajo."}
             </p>
           </div>
+        )}
+
+        {/*
+          La advertencia va pegada a la ilustración, no al pie: el paciente
+          tiene que leerla antes de imitar el dibujo, no después.
+        */}
+        {exercise.mediaProvisional && (exercise.imageUrl || exercise.videoUrl) && (
+          <Notice tone="warn" icon={<IconAlert size={16} />}>
+            Esta ilustración es orientativa y todavía no la revisa tu
+            fisioterapeuta. Guíate por las indicaciones escritas y, si algo no
+            te cuadra, pregúntale antes de hacerlo.
+          </Notice>
         )}
 
         {done && (
@@ -98,6 +121,15 @@ export function ExerciseSheet({
             </div>
           ))}
         </dl>
+
+        {exercise.notes && (
+          <div className="rounded-[12px] bg-ice px-3.5 py-2.5">
+            <h3 className="sv-label text-blue">De tu fisioterapeuta</h3>
+            <p className="mt-1 text-[13px] leading-relaxed text-navy">
+              {exercise.notes}
+            </p>
+          </div>
+        )}
 
         <div>
           <h3 className="sv-label text-muted">Indicaciones</h3>

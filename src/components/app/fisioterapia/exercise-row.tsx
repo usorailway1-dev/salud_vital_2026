@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+
 import { cn } from "@/lib/cn";
 import { Checkbox } from "@/components/ui/controls";
 import { IconPlay } from "@/components/ui/icons";
@@ -34,8 +36,19 @@ export function ExerciseRow({
           className="sv-press flex min-w-0 flex-1 items-center gap-3 rounded-[14px] text-left"
           aria-label={`Ver el ejercicio ${exercise.name}`}
         >
-          <span className="relative flex h-[52px] w-[68px] shrink-0 items-center justify-center rounded-[12px] bg-ice text-blue">
-            <IconPlay size={20} />
+          <span className="relative flex h-[52px] w-[68px] shrink-0 items-center justify-center overflow-hidden rounded-[12px] bg-ice text-blue">
+            {exercise.imageUrl ? (
+              <Image
+                src={exercise.imageUrl}
+                alt=""
+                width={68}
+                height={52}
+                unoptimized
+                className="h-full w-full bg-white object-contain"
+              />
+            ) : (
+              <IconPlay size={20} />
+            )}
             <span className="absolute bottom-1 right-1 rounded-[6px] bg-navy/85 px-1.5 py-[1px] text-[10px] font-bold tabular-nums text-white">
               {exercise.durationLabel}
             </span>

@@ -368,6 +368,15 @@ export const IconClipboard = (p: IconProps) => (
   </Svg>
 );
 
+/** Capas apiladas: las plantillas de rutina. */
+export const IconLayers = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M12 3.5 3.5 8l8.5 4.5L20.5 8 12 3.5Z" />
+    <path d="M3.5 12.5 12 17l8.5-4.5" />
+    <path d="M3.5 17 12 21.5l8.5-4.5" />
+  </Svg>
+);
+
 export const IconStar = (p: IconProps) => (
   <Svg {...p}>
     <path d="m12 4 2.5 5.1 5.6.8-4 3.9 1 5.6-5.1-2.7-5.1 2.7 1-5.6-4-3.9 5.6-.8z" />

@@ -46,6 +46,7 @@ model User {
   chatMessages  ChatMessage[]
   payments      Payment[]      @relation("Cashier")
   registeredPatients Patient[] @relation("PatientRegisteredBy")
+  routineTemplates   RoutineTemplate[] @relation("TemplateAuthor")
 
   @@index([email])
 }
@@ -444,12 +445,76 @@ model Exercise {
   id            String  @id @default(cuid())
   name          String
   videoKey      String?
+  /// Imagen fija del ejercicio. Carga antes que el vídeo y es lo único que
+  /// se ve con mala conexión, que es la norma en la sala de espera.
+  imageKey      String?
   durationLabel String
   instructions  String
   tint          String  @default("ice")
 
-  programItems ProgramExercise[]
-  logs         ExerciseLog[]
+  /// MediaStatus: ¿el material visual sirve para enseñar el movimiento?
+  ///
+  /// `PROVISIONAL` existe porque el catálogo importado de PROET trae
+  /// ilustraciones generadas que no representan el ejercicio —el "vídeo" de
+  /// rotación de cuello es una cara mirando al frente—. Marcarlas obliga a
+  /// avisar al paciente y deja la lista de lo que falta por sustituir; sin
+  /// esta columna, lo provisional se vuelve permanente en silencio.
+  mediaStatus   String  @default("NONE")
+
+  /// Zona del cuerpo, para encontrar el ejercicio entre casi trescientos.
+  region        String?
+
+  programItems  ProgramExercise[]
+  templateItems RoutineTemplateItem[]
+  logs          ExerciseLog[]
+
+  @@index([region])
+}
+
+/// Rutina preparada que sirve de punto de partida: "Escoliosis",
+/// "Protocolo Lumbalgia" (spec §8.2, catálogo de Fisioterapia).
+///
+/// La plantilla **no** es la rutina del paciente. El fisioterapeuta la carga,
+/// la ajusta y lo que se guarda en el expediente es un `ExerciseProgram`. Solo
+/// vuelve aquí si decide explícitamente guardar su versión como plantilla; si
+/// cada ajuste creara una, el listado acabaría siendo una lista de pacientes
+/// —que es justo lo que le pasó a PROET, con 123 "plantillas" con nombre
+/// propio y las buenas renombradas para no perderlas.
+model RoutineTemplate {
+  id          String  @id @default(cuid())
+  name        String  @unique
+  description String?
+  /// TemplateSource: CLINIC (catálogo de la clínica) o PROFESSIONAL (propia).
+  source      String  @default("CLINIC")
+  /// User.id de quien la guardó; nulo en las del catálogo importado.
+  createdById String?
+  active      Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  createdBy User?                 @relation("TemplateAuthor", fields: [createdById], references: [id], onDelete: SetNull)
+  items     RoutineTemplateItem[]
+
+  @@index([active, name])
+}
+
+model RoutineTemplateItem {
+  id         String  @id @default(cuid())
+  templateId String
+  exerciseId String
+  sets       Int     @default(3)
+  repsOrTime String
+  rest       String?
+  rhythm     String?
+  side       String?
+  notes      String?
+  order      Int     @default(0)
+
+  template RoutineTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  exercise Exercise        @relation(fields: [exerciseId], references: [id])
+
+  @@index([templateId])
 }
 
 model ExerciseProgram {
@@ -477,9 +542,13 @@ model ProgramExercise {
   exerciseId String
   sets       Int
   repsOrTime String
-  rest       String
+  /// Opcional: de 875 prescripciones reales de la clínica solo 8 anotaban
+  /// descanso. Obligarlo llevaba a inventar un valor para rellenar el hueco.
+  rest       String?
   rhythm     String?
   side       String?
+  /// Matiz para este paciente ("empezar sin peso", "parar si duele").
+  notes      String?
   order      Int     @default(0)
 
   program  ExerciseProgram @relation(fields: [programId], references: [id], onDelete: Cascade)

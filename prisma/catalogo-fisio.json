@@ -1,0 +1,2206 @@
+{
+  "fuente": "app.entrenamientos.com (PROET) - cuenta Salud Vital",
+  "extraido": "2026-12-03",
+  "nota": "Catálogo depurado: solo nombres de ejercicio y contenido de plantillas. No incluye programas de pacientes ni nombres de personas.",
+  "ejercicios": [
+    {
+      "slug": "001-flexion-de-cadera-y-rodilla-asistida",
+      "nombre": "Flexión de cadera y rodilla asistida"
+    },
+    {
+      "slug": "002-extension-de-piernas-con-activacion-del-adductor",
+      "nombre": "Extensión de piernas con activación del adductor"
+    },
+    {
+      "slug": "003-estiramiento-lumbar-en-rotacion",
+      "nombre": "Estiramiento lumbar en rotación"
+    },
+    {
+      "slug": "004-la-almeja",
+      "nombre": "La almeja"
+    },
+    {
+      "slug": "005-puente-de-gluteos-con-elevacion-de-una-pierna",
+      "nombre": "Puente de glúteos con elevación de una pierna"
+    },
+    {
+      "slug": "006-estiramiento-del-gato",
+      "nombre": "Estiramiento del gato"
+    },
+    {
+      "slug": "007-contraccion-abdominal-con-botella-de-agua",
+      "nombre": "Contracción abdominal con botella de agua"
+    },
+    {
+      "slug": "008-estiramiento-de-abdominales-oblicuos-y-espalda",
+      "nombre": "Estiramiento de abdominales oblicuos y espalda"
+    },
+    {
+      "slug": "009-encogimientos-abdominales-con-las-rodillas-flexionadas-y-apo",
+      "nombre": "Encogimientos abdominales con las rodillas flexionadas y apoyadas"
+    },
+    {
+      "slug": "010-estiramiento-banda-iliotibial-con-flexion-de-cadera",
+      "nombre": "Estiramiento Banda iliotibial con flexión de cadera"
+    },
+    {
+      "slug": "011-abduccion-con-pierna-flexionada-en-cuadrupedia",
+      "nombre": "Abducción con pierna flexionada en cuadrupedia"
+    },
+    {
+      "slug": "012-isometrico-abdominal-con-flexion-rodilla-y-cadera",
+      "nombre": "Isométrico abdominal con flexión rodilla y cadera"
+    },
+    {
+      "slug": "013-flexion-de-caderas-sujetando-balon-medicinal",
+      "nombre": "Flexión de caderas sujetando balón medicinal"
+    },
+    {
+      "slug": "014-contraccion-isometrica-de-cuadriceps",
+      "nombre": "Contracción isométrica de cuádriceps"
+    },
+    {
+      "slug": "015-contraccion-isometrica-de-femoral",
+      "nombre": "Contracción isométrica de femoral"
+    },
+    {
+      "slug": "016-extension-de-rodilla-por-gravedad",
+      "nombre": "Extensión de rodilla por gravedad"
+    },
+    {
+      "slug": "017-extension-de-pierna-sentado",
+      "nombre": "Extensión de pierna sentado"
+    },
+    {
+      "slug": "018-elevacion-de-pelvis-con-ext-de-rodilla",
+      "nombre": "Elevación de pelvis con ext de rodilla"
+    },
+    {
+      "slug": "019-estiramiento-asistido-rotacion-interna-hombro",
+      "nombre": "Estiramiento asistido: rotación interna hombro"
+    },
+    {
+      "slug": "020-extension-de-hombros-asistida",
+      "nombre": "Extensión de hombros asistida"
+    },
+    {
+      "slug": "021-estiramiento-de-hombro-con-brazo-en-aduccion-horizontal",
+      "nombre": "Estiramiento de hombro con brazo en aducción horizontal"
+    },
+    {
+      "slug": "022-rotacion-externa-isometrica-de-hombro",
+      "nombre": "Rotación externa isométrica de hombro"
+    },
+    {
+      "slug": "023-pendular-circular-codman",
+      "nombre": "Pendular circular - Codman"
+    },
+    {
+      "slug": "024-masaje-para-fascitis-plantar-con-hielo",
+      "nombre": "Masaje para fascitis plantar con hielo"
+    },
+    {
+      "slug": "025-estiramiento-de-gemelos-de-pie-en-escalon",
+      "nombre": "Estiramiento de gemelos de pie en escalón"
+    },
+    {
+      "slug": "026-estiramiento-de-gemelo-de-pie",
+      "nombre": "Estiramiento de gemelo de pie"
+    },
+    {
+      "slug": "027-andar-correctamente",
+      "nombre": "Andar correctamente"
+    },
+    {
+      "slug": "028-masaje-para-fascitis-plantar-con-pelota",
+      "nombre": "Masaje para fascitis plantar con pelota"
+    },
+    {
+      "slug": "029-estiramiento-de-la-fascia-plantar",
+      "nombre": "Estiramiento de la fascia plantar"
+    },
+    {
+      "slug": "030-drenaje-infraorbitario-con-rodillo-de-jade",
+      "nombre": "Drenaje infraorbitario con rodillo de jade"
+    },
+    {
+      "slug": "031-drenaje-facial-superior-con-rodillo-de-jade",
+      "nombre": "Drenaje facial superior con rodillo de jade"
+    },
+    {
+      "slug": "032-puente-de-gluteos-con-mini-banda-elastica",
+      "nombre": "Puente de glúteos con mini banda elástica"
+    },
+    {
+      "slug": "033-estiramiento-para-trapecio-superior-sentado",
+      "nombre": "Estiramiento para trapecio superior sentado"
+    },
+    {
+      "slug": "034-rotacion-del-cuello-a-la-derecha",
+      "nombre": "Rotación del cuello a la derecha"
+    },
+    {
+      "slug": "035-rotacion-del-cuello-a-la-izquierda",
+      "nombre": "Rotación del cuello a la izquierda"
+    },
+    {
+      "slug": "036-estiramiento-de-trapecio-y-cuello-con-brazo-en-la-espalda",
+      "nombre": "Estiramiento de trapecio y cuello con brazo en la espalda"
+    },
+    {
+      "slug": "037-arrugar-la-frente",
+      "nombre": "Arrugar la frente"
+    },
+    {
+      "slug": "038-sonrisa-forzada",
+      "nombre": "Sonrisa forzada"
+    },
+    {
+      "slug": "039-beso",
+      "nombre": "Beso"
+    },
+    {
+      "slug": "040-fruncir-el-ceno",
+      "nombre": "Fruncir el ceño"
+    },
+    {
+      "slug": "041-abduccion-cadera-tumbado",
+      "nombre": "Abducción cadera tumbado"
+    },
+    {
+      "slug": "042-estiramiento-faber",
+      "nombre": "Estiramiento Faber"
+    },
+    {
+      "slug": "043-elevacion-de-talones-de-pie-apoyado",
+      "nombre": "Elevación de talones de pie apoyado"
+    },
+    {
+      "slug": "044-estiramiento-nervio-ciatico-en-supinacion",
+      "nombre": "Estiramiento nervio ciático en supinación"
+    },
+    {
+      "slug": "045-parpadeo-consciente",
+      "nombre": "Parpadeo consciente"
+    },
+    {
+      "slug": "046-fuerza-de-cierre",
+      "nombre": "Fuerza de cierre"
+    },
+    {
+      "slug": "047-cierre-de-ojo",
+      "nombre": "Cierre de ojo"
+    },
+    {
+      "slug": "048-elevacion-de-cejas-para-reeducacion-de-la-frente",
+      "nombre": "Elevación de cejas (para reeducación de la frente)"
+    },
+    {
+      "slug": "049-abduccion-de-cadera-con-apoyo-en-silla",
+      "nombre": "Abducción de cadera con apoyo en silla"
+    },
+    {
+      "slug": "050-flexion-de-cadera-sentado",
+      "nombre": "Flexión de cadera sentado"
+    },
+    {
+      "slug": "051-desplazamiento-lateral-con-banda-elastica",
+      "nombre": "Desplazamiento lateral con banda elástica"
+    },
+    {
+      "slug": "052-puente-de-hombros-y-gluteos-y-apoyo-prono",
+      "nombre": "Puente de hombros y glúteos y apoyo prono"
+    },
+    {
+      "slug": "053-aductor-isometrico-con-pelota-rodillas-flexionadas",
+      "nombre": "Aductor isométrico con pelota rodillas flexionadas"
+    },
+    {
+      "slug": "054-estiramiento-de-cuadriceps-de-pie",
+      "nombre": "Estiramiento de cuádriceps de pie"
+    },
+    {
+      "slug": "055-media-sentadilla-con-pelota-de-pilates",
+      "nombre": "Media sentadilla con pelota de pilates"
+    },
+    {
+      "slug": "056-hiperextension-de-rodilla-apoyada-en-silla",
+      "nombre": "Hiperextensión de rodilla apoyada en silla"
+    },
+    {
+      "slug": "057-extension-de-rodilla-sentado-con-banda-elastica",
+      "nombre": "Extensión de rodilla sentado con banda elástica"
+    },
+    {
+      "slug": "058-subir-un-escalon",
+      "nombre": "Subir un escalón"
+    },
+    {
+      "slug": "059-bajar-escalon-lateral",
+      "nombre": "Bajar escalón lateral"
+    },
+    {
+      "slug": "060-equilibrio-sobre-una-pierna",
+      "nombre": "Equilibrio sobre una pierna"
+    },
+    {
+      "slug": "061-zancada-inversa",
+      "nombre": "Zancada inversa"
+    },
+    {
+      "slug": "062-estiramiento-femoral-sentado",
+      "nombre": "Estiramiento femoral sentado"
+    },
+    {
+      "slug": "063-estiramiento-de-flexores-de-cadera-con-silla",
+      "nombre": "Estiramiento de flexores de cadera con silla"
+    },
+    {
+      "slug": "064-estiramiento-de-la-banda-iliotibial-de-pie",
+      "nombre": "Estiramiento de la banda iliotibial de pie"
+    },
+    {
+      "slug": "065-estiramiento-de-aductores-sentado",
+      "nombre": "Estiramiento de aductores sentado"
+    },
+    {
+      "slug": "066-movilizacion-del-nervio-peroneo-flexion-y-extension-de-tobil",
+      "nombre": "Movilización del nervio peroneo : Flexión y extensión de tobillo"
+    },
+    {
+      "slug": "067-movilizacion-para-dorsiflexion-de-tobillo",
+      "nombre": "Movilización para dorsiflexión de tobillo"
+    },
+    {
+      "slug": "068-equilibrio-a-una-pierna-sobre-almohada",
+      "nombre": "Equilibrio a una pierna sobre almohada"
+    },
+    {
+      "slug": "069-elevacion-de-la-pierna-en-extension",
+      "nombre": "Elevación de la pierna en extensión"
+    },
+    {
+      "slug": "070-flexion-de-tobillo-con-cable-polea-sentado-en-el-suelo",
+      "nombre": "Flexión de tobillo con cable-polea sentado en el suelo"
+    },
+    {
+      "slug": "071-elevacion-de-gemelos",
+      "nombre": "Elevación de gemelos"
+    },
+    {
+      "slug": "072-estiramiento-para-trapecio-superior",
+      "nombre": "Estiramiento para trapecio superior"
+    },
+    {
+      "slug": "073-andar-sobre-linea-recta-romberg",
+      "nombre": "Andar sobre línea recta-Romberg"
+    },
+    {
+      "slug": "074-respiracion-con-expansion-costal-y-elevacion-de-brazos-acost",
+      "nombre": "Respiración con expansión costal y elevación de brazos. Acostado. Elevación cabezal 30-45º."
+    },
+    {
+      "slug": "075-respiracion-abdomino-diafragmatica-posicion-sentada",
+      "nombre": "Respiración abdómino-diafragmática. Posición sentada."
+    },
+    {
+      "slug": "076-inclinacion-de-la-cabeza-a-la-izquierda",
+      "nombre": "Inclinación de la cabeza a la izquierda"
+    },
+    {
+      "slug": "077-inclinacion-de-la-cabeza-a-la-derecha",
+      "nombre": "Inclinación de la cabeza a la derecha"
+    },
+    {
+      "slug": "078-flexion-isometrica-cuello",
+      "nombre": "Flexión isométrica cuello"
+    },
+    {
+      "slug": "079-extension-isometrica-de-cuello",
+      "nombre": "Extensión isométrica de cuello"
+    },
+    {
+      "slug": "080-flexion-cervical-total",
+      "nombre": "Flexión cervical total"
+    },
+    {
+      "slug": "081-estiramiento-de-femoral-con-apoyo-elevado",
+      "nombre": "Estiramiento de femoral con apoyo elevado"
+    },
+    {
+      "slug": "082-flexion-activa-de-rodilla",
+      "nombre": "Flexión activa de rodilla"
+    },
+    {
+      "slug": "083-extension-de-rodilla-con-apoyo-en-toalla",
+      "nombre": "Extensión de rodilla con apoyo en toalla"
+    },
+    {
+      "slug": "084-pasos-adelante-y-atras-con-miniband",
+      "nombre": "Pasos adelante y atrás con miniband"
+    },
+    {
+      "slug": "085-elevacion-de-una-pierna-estirada",
+      "nombre": "Elevación de una pierna estirada"
+    },
+    {
+      "slug": "086-flexion-de-rodilla-autoasistida",
+      "nombre": "Flexión de rodilla autoasistida"
+    },
+    {
+      "slug": "087-elevacion-de-rodillas-o-skipping",
+      "nombre": "Elevación de rodillas o skipping"
+    },
+    {
+      "slug": "088-flexion-de-rodilla-de-pie-con-apoyo",
+      "nombre": "Flexión de rodilla de pie con apoyo"
+    },
+    {
+      "slug": "089-masaje-con-hielo",
+      "nombre": "Masaje con hielo"
+    },
+    {
+      "slug": "090-movimientos-de-muneca-con-oposicion-de-la-otra-mano",
+      "nombre": "Movimientos de muñeca con oposición de la otra mano"
+    },
+    {
+      "slug": "091-estiramiento-de-flexores-de-muneca",
+      "nombre": "Estiramiento de flexores de muñeca."
+    },
+    {
+      "slug": "092-estiramiento-de-extensores-de-muneca",
+      "nombre": "Estiramiento de extensores de muñeca"
+    },
+    {
+      "slug": "093-estiramiento-lumbar",
+      "nombre": "Estiramiento lumbar"
+    },
+    {
+      "slug": "094-superman-o-extension-lumbar",
+      "nombre": "Superman o extensión lumbar"
+    },
+    {
+      "slug": "095-estiramiento-lumbar-de-rodillas",
+      "nombre": "Estiramiento lumbar de rodillas"
+    },
+    {
+      "slug": "096-burpee",
+      "nombre": "Burpee"
+    },
+    {
+      "slug": "097-saltitos-sobre-una-pierna",
+      "nombre": "Saltitos sobre una pierna"
+    },
+    {
+      "slug": "098-zancada-lateral-y-flexion-de-pierna",
+      "nombre": "Zancada lateral y flexión de pierna"
+    },
+    {
+      "slug": "099-media-sentadilla-isometrica-sobre-una-pierna",
+      "nombre": "Media sentadilla isométrica sobre una pierna"
+    },
+    {
+      "slug": "100-plancha-y-apertura-de-piernas",
+      "nombre": "Plancha y apertura de piernas"
+    },
+    {
+      "slug": "101-aduccion-de-una-pierna-en-el-suelo",
+      "nombre": "Aducción de una pierna en el suelo"
+    },
+    {
+      "slug": "102-equilibrio-en-cuadrupedia-supina-con-pierna-estirada",
+      "nombre": "Equilibrio en cuadrupedia supina con pierna estirada"
+    },
+    {
+      "slug": "103-media-sentadilla-con-piernas-cruzadas-brazos-adelante",
+      "nombre": "Media sentadilla con piernas cruzadas, brazos adelante"
+    },
+    {
+      "slug": "104-salto-vertical-desde-zancada-y-cruzando-piernas",
+      "nombre": "Salto vertical desde zancada y cruzando piernas"
+    },
+    {
+      "slug": "105-plancha-y-flexion-de-piernas",
+      "nombre": "Plancha y flexión de piernas"
+    },
+    {
+      "slug": "106-media-sentadilla-y-elevacion-de-gemelos",
+      "nombre": "Media sentadilla y elevación de gemelos"
+    },
+    {
+      "slug": "107-estiramiento-de-gluteo-e-isquiotibiales",
+      "nombre": "Estiramiento de glúteo e isquiotibiales"
+    },
+    {
+      "slug": "108-media-sentadilla-isometrica",
+      "nombre": "Media sentadilla isométrica"
+    },
+    {
+      "slug": "109-fortalecimiento-de-gluteo-medio-y-menor",
+      "nombre": "Fortalecimiento de gluteo medio y menor"
+    },
+    {
+      "slug": "110-adductor-isometrico-con-pelota-tumbado",
+      "nombre": "Adductor isométrico con pelota tumbado"
+    },
+    {
+      "slug": "111-contraccion-doble-de-cuadriceps-e-isquiotibiales",
+      "nombre": "Contracción doble de cuádriceps e isquiotibiales"
+    },
+    {
+      "slug": "112-flexion-plantar-y-dorsiflexion",
+      "nombre": "Flexión plantar y dorsiflexión"
+    },
+    {
+      "slug": "113-inversion-de-tobillo-con-toalla",
+      "nombre": "Inversión de tobillo con toalla"
+    },
+    {
+      "slug": "114-posicion-de-media-flexion-de-piernas-con-manos-en-la-cintura",
+      "nombre": "Posición de media flexion de piernas con manos en la cintura."
+    },
+    {
+      "slug": "115-equilibrio-a-una-pierna-sobre-toalla",
+      "nombre": "Equilibrio a una pierna sobre toalla"
+    },
+    {
+      "slug": "116-rotacion-lumbar-tumbado",
+      "nombre": "Rotación lumbar tumbado"
+    },
+    {
+      "slug": "117-encogimientos",
+      "nombre": "Encogimientos"
+    },
+    {
+      "slug": "118-elevacion-de-la-pelvis-tumbado-boca-arriba-pies-apoyados",
+      "nombre": "Elevación de la pelvis tumbado boca arriba pies apoyados"
+    },
+    {
+      "slug": "119-activacion-multifidus-en-pronacion",
+      "nombre": "Activación multifidus en pronación"
+    },
+    {
+      "slug": "120-plancha-con-apoyo-de-antebrazos",
+      "nombre": "Plancha con apoyo de antebrazos"
+    },
+    {
+      "slug": "121-isometrico-cuadriceps-sentado",
+      "nombre": "Isométrico cuadriceps sentado"
+    },
+    {
+      "slug": "122-isometrico-femoral-sentado",
+      "nombre": "Isométrico femoral sentado"
+    },
+    {
+      "slug": "123-abduccion-de-una-pierna-recostado-en-el-suelo",
+      "nombre": "Abducción de una pierna recostado en el suelo"
+    },
+    {
+      "slug": "124-balanceo-adelante-en-cuadrupedia",
+      "nombre": "Balanceo adelante en cuadrupedia"
+    },
+    {
+      "slug": "125-balanceo-atras-en-cuadrupedia",
+      "nombre": "Balanceo atrás en cuadrupedia"
+    },
+    {
+      "slug": "126-extension-de-cadera-de-pie-con-apoyo",
+      "nombre": "Extensión de cadera de pie con apoyo"
+    },
+    {
+      "slug": "127-encogimiento-de-pelvis-tumbado-en-el-suelo",
+      "nombre": "Encogimiento de pelvis tumbado en el suelo"
+    },
+    {
+      "slug": "128-bajada-alterna-de-una-pierna-flexionada-en-90",
+      "nombre": "Bajada alterna de una pierna flexionada en 90º"
+    },
+    {
+      "slug": "129-encogimientos-abdominales-oblicuos-mano-en-la-cabeza",
+      "nombre": "Encogimientos abdominales oblicuos mano en la cabeza"
+    },
+    {
+      "slug": "130-puente-de-hombros-brazos-atras",
+      "nombre": "Puente de hombros brazos atrás"
+    },
+    {
+      "slug": "131-plancha-con-apoyo-de-rodillas",
+      "nombre": "Plancha con apoyo de rodillas"
+    },
+    {
+      "slug": "132-correr-y-andar",
+      "nombre": "Correr y Andar"
+    },
+    {
+      "slug": "133-sombra-de-boxeo",
+      "nombre": "Sombra de boxeo"
+    },
+    {
+      "slug": "134-media-sentadilla",
+      "nombre": "Media sentadilla"
+    },
+    {
+      "slug": "135-elevacion-alterna-de-brazo-y-pierna-de-rodillas",
+      "nombre": "Elevación alterna de brazo y pierna de rodillas"
+    },
+    {
+      "slug": "136-plancha-lateral-con-apoyo-rodillas",
+      "nombre": "Plancha lateral con apoyo rodillas"
+    },
+    {
+      "slug": "137-extension-de-tronco-tumbado-prono",
+      "nombre": "Extensión de tronco tumbado prono"
+    },
+    {
+      "slug": "138-aduccion-de-cadera-sentado-con-almohada",
+      "nombre": "Aducción de cadera sentado con almohada"
+    },
+    {
+      "slug": "139-rotacion-toracica-en-cuadrupedia",
+      "nombre": "Rotación torácica en cuadrupedia"
+    },
+    {
+      "slug": "140-rotacion-toracica-sentado",
+      "nombre": "Rotación torácica sentado"
+    },
+    {
+      "slug": "141-media-sentadilla-pierna-atras",
+      "nombre": "Media sentadilla pierna atrás"
+    },
+    {
+      "slug": "142-jumping-jack",
+      "nombre": "Jumping Jack"
+    },
+    {
+      "slug": "143-flexion-de-caderas-alternas-hacia-el-codo-contrario",
+      "nombre": "Flexión de caderas alternas hacia el codo contrario"
+    },
+    {
+      "slug": "144-paladas-de-kayak-con-barra",
+      "nombre": "Paladas de kayak con barra"
+    },
+    {
+      "slug": "145-levantarse-desde-sentado",
+      "nombre": "Levantarse desde sentado"
+    },
+    {
+      "slug": "146-estiramiento-elevador-de-la-escapula",
+      "nombre": "Estiramiento elevador de la escapula"
+    },
+    {
+      "slug": "147-elevacion-de-una-pierna-en-extension",
+      "nombre": "Elevación de una pierna en extensión"
+    },
+    {
+      "slug": "148-estiramiento-del-aductor-de-una-pierna-de-pie",
+      "nombre": "Estiramiento del aductor de una pierna de pie"
+    },
+    {
+      "slug": "149-estiramiento-del-piramidal-con-piernas-cruzadas",
+      "nombre": "Estiramiento del piramidal con piernas cruzadas"
+    },
+    {
+      "slug": "150-flexion-de-rodilla-recostado-en-el-suelo",
+      "nombre": "Flexión de rodilla recostado en el suelo"
+    },
+    {
+      "slug": "151-zancada-adelante-brazos-en-horizontal",
+      "nombre": "Zancada adelante brazos en horizontal"
+    },
+    {
+      "slug": "152-flexion-de-hombros-activa-con-pica",
+      "nombre": "Flexión de hombros activa con pica"
+    },
+    {
+      "slug": "153-estiramiento-hombro-posterior",
+      "nombre": "Estiramiento hombro posterior"
+    },
+    {
+      "slug": "154-yoga-postura-del-gato-y-del-perro",
+      "nombre": "Yoga: Postura del gato y del perro"
+    },
+    {
+      "slug": "155-puente-de-gluteos",
+      "nombre": "Puente de gluteos"
+    },
+    {
+      "slug": "156-plancha-lateral-con-apoyo-de-antebrazo",
+      "nombre": "Plancha lateral con apoyo de antebrazo"
+    },
+    {
+      "slug": "157-rotacion-de-caderas-acostado-boca-arriba",
+      "nombre": "Rotación de caderas acostado boca arriba"
+    },
+    {
+      "slug": "158-media-sentadilla-con-apoyo",
+      "nombre": "Media sentadilla con apoyo"
+    },
+    {
+      "slug": "159-balanceo-de-cadera-tumbado-lateral",
+      "nombre": "Balanceo de cadera tumbado lateral"
+    },
+    {
+      "slug": "160-rotacion-externa-de-cadera-de-pie-con-rodilla-levantada",
+      "nombre": "Rotación externa de cadera de pie con rodilla levantada"
+    },
+    {
+      "slug": "161-extension-de-cadera-con-banda-elastica",
+      "nombre": "Extensión de cadera con banda elástica"
+    },
+    {
+      "slug": "162-flexion-de-tronco-y-de-caderas-simultaneamente",
+      "nombre": "Flexión de tronco y de caderas simultáneamente"
+    },
+    {
+      "slug": "163-almeja-o-abduccion-de-cadera-con-mini-banda",
+      "nombre": "Almeja o abducción de cadera con mini banda"
+    },
+    {
+      "slug": "164-patada-de-gluteo-con-banda-elastica",
+      "nombre": "Patada de glúteo con banda elástica"
+    },
+    {
+      "slug": "165-extension-de-pierna-con-banda-elastica",
+      "nombre": "Extensión de pierna con banda elástica"
+    },
+    {
+      "slug": "166-media-sentadilla-con-gomas",
+      "nombre": "Media sentadilla con gomas"
+    },
+    {
+      "slug": "167-abduccion-de-una-pierna-en-cuadrupedia-con-banda",
+      "nombre": "Abducción de una pierna en cuadrupedia con banda"
+    },
+    {
+      "slug": "168-extension-de-pierna-atras-apoyado-sobre-pelota-de-pilates",
+      "nombre": "Extensión de pierna atrás apoyado sobre pelota de pilates"
+    },
+    {
+      "slug": "169-extension-y-flexion-de-cadera-de-pie",
+      "nombre": "Extensión y flexión de cadera de pie"
+    },
+    {
+      "slug": "170-zancada-lateral-y-flexion-de-cadera-arriba",
+      "nombre": "Zancada lateral y flexión de cadera arriba"
+    },
+    {
+      "slug": "171-rotacion-lumbar-con-pelota-de-pilates",
+      "nombre": "Rotación lumbar con pelota de pilates"
+    },
+    {
+      "slug": "172-estiramiento-femoral-con-pelota-pilates",
+      "nombre": "Estiramiento femoral con pelota pilates"
+    },
+    {
+      "slug": "173-flexion-de-cadera-con-cable-polea-de-pie",
+      "nombre": "Flexión de cadera con cable-polea de pie"
+    },
+    {
+      "slug": "174-abduccion-de-cadera-con-banda-elastica-y-piernas-cerradas",
+      "nombre": "Abducción de cadera con banda elástica y piernas cerradas"
+    },
+    {
+      "slug": "175-abduccion-de-cadera-con-banda-elastica-y-piernas-abiertas",
+      "nombre": "Abducción de cadera con banda elástica y piernas abiertas"
+    },
+    {
+      "slug": "176-flexion-de-cadera-en-silla-alta",
+      "nombre": "Flexión de cadera en silla alta"
+    },
+    {
+      "slug": "177-roll-out-con-fitball-de-rodillas",
+      "nombre": "Roll out con fitball de rodillas"
+    },
+    {
+      "slug": "178-extension-de-rodilla-apoyado-sobre-pelota-de-pilates",
+      "nombre": "Extensión de rodilla apoyado sobre pelota de pilates"
+    },
+    {
+      "slug": "179-flexion-de-cadera-con-la-pelvis-elevada-sobre-pelota-de-pila",
+      "nombre": "Flexión de cadera con la pelvis elevada sobre pelota de pilates"
+    },
+    {
+      "slug": "180-contraccion-abductores-sentado",
+      "nombre": "Contracción abductores sentado"
+    },
+    {
+      "slug": "181-pedalier-sentado",
+      "nombre": "Pedalier sentado"
+    },
+    {
+      "slug": "182-expansion-costal-apertura-de-brazos-posicion-sentada",
+      "nombre": "Expansión costal apertura de brazos. Posición sentada."
+    },
+    {
+      "slug": "183-espiracion-con-labios-fruncidos-acostado-de-lado",
+      "nombre": "Espiración con labios fruncidos. Acostado de lado"
+    },
+    {
+      "slug": "184-flexiones-con-extension-y-giro-de-cadera-o-escorpion",
+      "nombre": "Flexiones con extensión y giro de cadera o Escorpion"
+    },
+    {
+      "slug": "185-zancada-inversa-con-giro-de-cintura",
+      "nombre": "Zancada inversa con giro de cintura"
+    },
+    {
+      "slug": "186-encogimiento-en-v",
+      "nombre": "Encogimiento en V"
+    },
+    {
+      "slug": "187-yoga-postura-del-bebe-feliz",
+      "nombre": "Yoga: Postura del bebe feliz"
+    },
+    {
+      "slug": "188-estiramiento-vertebral-dorsal-y-lumbar",
+      "nombre": "Estiramiento vertebral dorsal y lumbar"
+    },
+    {
+      "slug": "189-estiramiento-hombro-rotacion-interna",
+      "nombre": "Estiramiento hombro: rotación interna"
+    },
+    {
+      "slug": "190-extension-cervical-y-de-hombros-con-brazos-estirados",
+      "nombre": "Extensión cervical y de hombros con brazos estirados"
+    },
+    {
+      "slug": "191-extension-y-rotacion-cervical-sentado",
+      "nombre": "Extensión y rotación cervical sentado"
+    },
+    {
+      "slug": "192-extension-cervical-apoyado-en-pelota",
+      "nombre": "Extensión cervical apoyado en pelota"
+    },
+    {
+      "slug": "193-extension-cervical-tendido-prono",
+      "nombre": "Extensión cervical tendido prono"
+    },
+    {
+      "slug": "194-protraccion-mandubular-isometrica",
+      "nombre": "Protracción mandubular isométrica"
+    },
+    {
+      "slug": "195-escalera-de-dedos-abduccion",
+      "nombre": "Escalera de dedos: Abducción"
+    },
+    {
+      "slug": "196-control-escapular-con-flexion-de-hombro",
+      "nombre": "Control escapular con flexión de hombro"
+    },
+    {
+      "slug": "197-fondos-de-hombros-boca-abajo",
+      "nombre": "Fondos de hombros boca abajo"
+    },
+    {
+      "slug": "198-estiramiento-de-hombro-rotacion-interna",
+      "nombre": "Estiramiento de hombro: rotación interna"
+    },
+    {
+      "slug": "199-dardo",
+      "nombre": "Dardo"
+    },
+    {
+      "slug": "200-estiramiento-enhebrar-aguja",
+      "nombre": "Estiramiento enhebrar aguja"
+    },
+    {
+      "slug": "201-giros-abdominales-con-botella-de-agua",
+      "nombre": "Giros abdominales con botella de agua"
+    },
+    {
+      "slug": "202-yoga-postura-del-triangulo",
+      "nombre": "Yoga: Postura del Triangulo"
+    },
+    {
+      "slug": "203-superman-alterno",
+      "nombre": "Superman alterno"
+    },
+    {
+      "slug": "204-eliminacion-curvatura-lumbar-con-contraccion-abdominal",
+      "nombre": "Eliminación curvatura lumbar con contracción abdominal"
+    },
+    {
+      "slug": "205-rice-descanso-hielo-compresion-elevacion",
+      "nombre": "RICE.Descanso-hielo-compresion-elevacion"
+    },
+    {
+      "slug": "206-eversion-e-inversion",
+      "nombre": "Eversión e inversión"
+    },
+    {
+      "slug": "207-propiocepcion-hombro-con-tabla-de-equilibrio",
+      "nombre": "Propiocepción hombro con tabla de equilibrio"
+    },
+    {
+      "slug": "208-flexion-de-rodilla-con-control-abdominal",
+      "nombre": "Flexión de rodilla con control abdominal"
+    },
+    {
+      "slug": "209-movilizacion-del-nervio-radial",
+      "nombre": "Movilización del nervio radial"
+    },
+    {
+      "slug": "210-movilizacion-del-nervio-cubital-dorsiflexion-de-muneca",
+      "nombre": "Movilización del nervio cubital : Dorsiflexión de muñeca"
+    },
+    {
+      "slug": "211-estiramiento-de-nervio-ciatico-sentado-con-piernas-estiradas",
+      "nombre": "Estiramiento de nervio ciático sentado con piernas estiradas"
+    },
+    {
+      "slug": "212-prueba-de-provocacion-del-nervio-mediano",
+      "nombre": "Prueba de provocación del nervio mediano."
+    },
+    {
+      "slug": "213-estiramiento-paravertebrales-y-dorsales",
+      "nombre": "Estiramiento paravertebrales y dorsales"
+    },
+    {
+      "slug": "214-jalon-dorsal-con-banda-elastica",
+      "nombre": "Jalón dorsal con banda elástica"
+    },
+    {
+      "slug": "215-encogimientos-abdominales-sobre-pelota-de-pilates",
+      "nombre": "Encogimientos abdominales sobre pelota de pilates"
+    },
+    {
+      "slug": "216-extension-del-lumbar-con-manos-en-la-nuca",
+      "nombre": "Extensión del lumbar con manos en la nuca"
+    },
+    {
+      "slug": "217-estiramiento-del-piramidal",
+      "nombre": "Estiramiento del piramidal"
+    },
+    {
+      "slug": "218-encogimientos-con-manos-en-lumbar",
+      "nombre": "Encogimientos con manos en lumbar"
+    },
+    {
+      "slug": "219-movilizacion-del-hombro-en-abduccion",
+      "nombre": "Movilización del hombro en abducción"
+    },
+    {
+      "slug": "220-curl-de-biceps-y-press-de-hombros-con-botellas",
+      "nombre": "Curl de biceps y press de hombros con botellas"
+    },
+    {
+      "slug": "221-estiramiento-pectoral-con-hiperextension-de-hombros",
+      "nombre": "Estiramiento pectoral con hiperextensión de hombros"
+    },
+    {
+      "slug": "222-retraccion-escapular",
+      "nombre": "Retracción escapular"
+    },
+    {
+      "slug": "223-patadas-atras-en-cuadrupedia-con-pierna-estirada",
+      "nombre": "Patadas atrás en cuadrupedia con pierna estirada"
+    },
+    {
+      "slug": "224-metodo-muncie-elevacion-de-una-pierna",
+      "nombre": "Método Muncie: elevación de una pierna"
+    },
+    {
+      "slug": "225-elevacion-de-pierna-tumbado-de-lado",
+      "nombre": "Elevación de pierna tumbado de lado"
+    },
+    {
+      "slug": "226-automasaje-de-la-columna-toracica",
+      "nombre": "Automasaje de la columna torácica"
+    },
+    {
+      "slug": "227-postura-correcta-sentado",
+      "nombre": "Postura correcta sentado"
+    },
+    {
+      "slug": "228-curl-femoral-con-ayuda-de-la-otra-pierna",
+      "nombre": "Curl femoral con ayuda de la otra pierna"
+    },
+    {
+      "slug": "229-puente-con-una-pierna-con-apoyo-en-silla",
+      "nombre": "Puente con una pierna con apoyo en silla"
+    },
+    {
+      "slug": "230-estiramiento-de-gluteo-e-isquiotibial",
+      "nombre": "Estiramiento de gluteo e isquiotibial"
+    },
+    {
+      "slug": "231-flexion-de-tronco-inclinado-hacia-delante",
+      "nombre": "Flexión de tronco inclinado hacia delante"
+    },
+    {
+      "slug": "232-flexion-de-muneca-con-mancuerna-tipo-martillo",
+      "nombre": "Flexion de muñeca con mancuerna tipo martillo"
+    },
+    {
+      "slug": "233-estiramiento-de-los-flexores-de-la-muneca",
+      "nombre": "Estiramiento de los flexores de la muñeca"
+    },
+    {
+      "slug": "234-apretar-una-pelota",
+      "nombre": "Apretar una pelota"
+    },
+    {
+      "slug": "235-encogimientos-con-adductor-en-isometrico",
+      "nombre": "Encogimientos con adductor en isométrico"
+    },
+    {
+      "slug": "236-encogimientos-de-pie",
+      "nombre": "Encogimientos de pie"
+    },
+    {
+      "slug": "237-rotacion-interna-de-cadera-de-pie-con-rodilla-levantada",
+      "nombre": "Rotación interna de cadera de pie con rodilla levantada"
+    },
+    {
+      "slug": "238-puente-de-gluteos-con-botella-de-agua",
+      "nombre": "Puente de glúteos con botella de agua"
+    },
+    {
+      "slug": "239-advertencia",
+      "nombre": "Advertencia"
+    },
+    {
+      "slug": "240-estiramiento-de-soleo-de-pie",
+      "nombre": "Estiramiento de soleo de pie"
+    },
+    {
+      "slug": "241-estiramiento-y-activacion-del-gluteo-de-pie",
+      "nombre": "Estiramiento y activación del glúteo de pie"
+    },
+    {
+      "slug": "242-zancadas-con-mancuernas",
+      "nombre": "Zancadas con mancuernas"
+    },
+    {
+      "slug": "243-media-sentadilla-con-kettlebell",
+      "nombre": "Media sentadilla con kettlebell"
+    },
+    {
+      "slug": "244-flexion-de-rodilla-boca-abajo-con-pelota-de-pilates",
+      "nombre": "Flexion de rodilla boca abajo con pelota de pilates"
+    },
+    {
+      "slug": "245-sentarse-y-levantarse-con-miniband",
+      "nombre": "Sentarse y levantarse con miniband"
+    },
+    {
+      "slug": "246-abduccion-alta-de-una-pierna-recostado-en-el-suelo",
+      "nombre": "Abducción alta de una pierna recostado en el suelo"
+    },
+    {
+      "slug": "247-giros-de-cintura-con-barra-o-pica",
+      "nombre": "Giros de cintura con barra o pica"
+    },
+    {
+      "slug": "248-encogimientos-de-sprinter",
+      "nombre": "Encogimientos de sprinter"
+    },
+    {
+      "slug": "249-dead-bug-o-bicho-muerto",
+      "nombre": "Dead bug o Bicho muerto"
+    },
+    {
+      "slug": "250-aperturas-y-rotacion-de-hombros-con-botellas",
+      "nombre": "Aperturas y rotación de hombros con botellas"
+    },
+    {
+      "slug": "251-arom-flexion-de-hombro",
+      "nombre": "AROM Flexión de hombro"
+    },
+    {
+      "slug": "252-remo-alterno-con-poleas-o-gomas-de-pie",
+      "nombre": "Remo alterno con poleas o gomas de pie"
+    },
+    {
+      "slug": "253-rotacion-externa-de-hombro-con-banda-elastica",
+      "nombre": "Rotación externa de hombro con banda elástica"
+    },
+    {
+      "slug": "254-extension-de-triceps-con-goma-elastica",
+      "nombre": "Extensión de triceps con goma elástica"
+    },
+    {
+      "slug": "255-remo-con-banda-elastica",
+      "nombre": "Remo con banda elástica"
+    },
+    {
+      "slug": "256-remo-sentado-con-banda-elastica",
+      "nombre": "Remo sentado con banda elástica"
+    },
+    {
+      "slug": "257-press-pallof",
+      "nombre": "Press Pallof"
+    },
+    {
+      "slug": "258-encogimientos-laterales-con-piernas-flexionadas",
+      "nombre": "Encogimientos laterales con piernas flexionadas"
+    },
+    {
+      "slug": "259-arrugar-una-toalla-con-los-dedos-del-pie",
+      "nombre": "Arrugar una toalla con los dedos del pie"
+    },
+    {
+      "slug": "260-dorsiflexion-plantar-con-banda-elastica",
+      "nombre": "Dorsiflexión plantar con banda elástica"
+    },
+    {
+      "slug": "261-extension-de-cadera-de-pie-con-pierna-estirada",
+      "nombre": "Extensión de cadera de pie con pierna estirada"
+    },
+    {
+      "slug": "262-giros-de-tronco-contra-rodilla-flexionada-del-mismo-lado",
+      "nombre": "Giros de tronco contra rodilla flexionada del mismo lado"
+    },
+    {
+      "slug": "263-extension-cervical",
+      "nombre": "Extensión cervical"
+    },
+    {
+      "slug": "264-extension-cervical-sentado",
+      "nombre": "Extensión cervical sentado"
+    },
+    {
+      "slug": "265-elevacion-craneal-flexores-cervicales-profundos",
+      "nombre": "Elevación craneal: flexores cervicales profundos"
+    },
+    {
+      "slug": "266-yoga-postura-del-sauce",
+      "nombre": "Yoga: Postura del Sauce"
+    },
+    {
+      "slug": "267-yoga-postura-del-perro",
+      "nombre": "Yoga: Postura del Perro"
+    },
+    {
+      "slug": "268-yoga-postura-del-nino",
+      "nombre": "Yoga: Postura del niño"
+    },
+    {
+      "slug": "269-movilizacion-del-nervio-ciatico",
+      "nombre": "Movilización del nervio ciático"
+    },
+    {
+      "slug": "270-elevacion-de-la-pelvis-apoyo-en-silla",
+      "nombre": "Elevación de la pelvis apoyo en silla"
+    },
+    {
+      "slug": "271-extension-de-muneca-con-carga",
+      "nombre": "Extensión de muñeca con carga"
+    },
+    {
+      "slug": "272-estiramiento-rezar",
+      "nombre": "Estiramiento rezar"
+    },
+    {
+      "slug": "273-contraccion-abdominal-profunda-con-elevacion-de-una-pierna",
+      "nombre": "Contracción abdominal profunda con elevación de una pierna"
+    },
+    {
+      "slug": "274-activacion-multifidus-sentado",
+      "nombre": "Activación multifidus sentado"
+    },
+    {
+      "slug": "275-estiramiento-de-psoas-con-zancada-adelante",
+      "nombre": "Estiramiento de psoas con zancada adelante"
+    },
+    {
+      "slug": "276-deslizamiento-lateral-aductor",
+      "nombre": "Deslizamiento lateral aductor"
+    },
+    {
+      "slug": "277-estiramiento-rodilla-al-pecho-decubito-supino",
+      "nombre": "Estiramiento rodilla al pecho decubito supino"
+    },
+    {
+      "slug": "278-cuarto-de-sentadilla-con-ayuda",
+      "nombre": "Cuarto de sentadilla con ayuda"
+    },
+    {
+      "slug": "279-elevacion-de-gemelos-sobre-escalon",
+      "nombre": "Elevación de gemelos sobre escalón"
+    },
+    {
+      "slug": "280-basculacion-pelvica",
+      "nombre": "Basculación pélvica"
+    },
+    {
+      "slug": "281-encogimientos-abdominales-con-piernas-abiertas",
+      "nombre": "Encogimientos abdominales con piernas abiertas"
+    },
+    {
+      "slug": "282-estiramiento-de-abdominales-oblicuos-de-pie-brazo-sobre-la-c",
+      "nombre": "Estiramiento de abdominales oblicuos de pie brazo sobre la cabeza"
+    },
+    {
+      "slug": "283-correccion-postural-basculacion-pelvica",
+      "nombre": "Corrección postural: Basculación pélvica"
+    },
+    {
+      "slug": "284-giro-de-cintura-con-barra",
+      "nombre": "Giro de cintura con barra"
+    },
+    {
+      "slug": "285-zancada-lateral-con-deslizador-slider",
+      "nombre": "Zancada lateral con deslizador ( slider)"
+    },
+    {
+      "slug": "286-estiramiento-del-nervio-ciatico-con-toalla",
+      "nombre": "Estiramiento del nervio ciático con toalla"
+    },
+    {
+      "slug": "287-extension-de-gemelos-de-pie",
+      "nombre": "Extensión de gemelos de pie"
+    },
+    {
+      "slug": "288-sentadilla-excentrica-a-una-pierna",
+      "nombre": "Sentadilla excéntrica a una pierna"
+    },
+    {
+      "slug": "289-respiracion-abdomino-diafragmatica-con-extension-de-cuello-s",
+      "nombre": "Respiración abdómino-diafragmática con extensión de cuello. Sentado"
+    },
+    {
+      "slug": "290-retraccion-escapular-activacion-del-trapecio-medio-e-inferio",
+      "nombre": "Retracción escapular: activación del trapecio medio e inferior"
+    },
+    {
+      "slug": "291-estiramiento-dorsiflexion-tobillo-con-kettbell",
+      "nombre": "Estiramiento dorsiflexión tobillo con kettbell"
+    },
+    {
+      "slug": "292-acortamiento-del-arco-del-pie",
+      "nombre": "Acortamiento del arco del pie"
+    },
+    {
+      "slug": "293-estiramiento-bilateral-de-hombros",
+      "nombre": "Estiramiento bilateral de hombros"
+    },
+    {
+      "slug": "294-deslizamiento-de-la-cabeza-tendido-supino",
+      "nombre": "Deslizamiento de la cabeza tendido supino"
+    },
+    {
+      "slug": "295-fortalecimiento-del-trapecio-inferior",
+      "nombre": "Fortalecimiento del trapecio inferior"
+    },
+    {
+      "slug": "296-encogimiento-abdominales-dos-manos-a-pierna-estirada",
+      "nombre": "Encogimiento abdominales dos manos a pierna estirada"
+    }
+  ],
+  "plantillas": [
+    {
+      "nombre": "Artrosis de rodilla-AP",
+      "descripcion": "Para la artrosis de rodilla, las guías clínicas recomiendan realizar trabajo de fuerza del tren inferior, adaptado a cada paciente. Es muy importante empezar previamente con enseñanza sobre el dolor/movimiento. Os proponemos distintos ejercicios de nivel básico. La selección de los ejercicios, el número de series y repeticiones y la intensidad deberán ser pautados por tu fisioterapeuta.",
+      "items": [
+        {
+          "slug": "055-media-sentadilla-con-pelota-de-pilates",
+          "series": 3,
+          "dosis": "10 reps",
+          "descanso": null,
+          "notas": null
+        },
+        {
+          "slug": "043-elevacion-de-talones-de-pie-apoyado",
+          "series": 3,
+          "dosis": "10 reps",
+          "descanso": null,
+          "notas": null
+        },
+        {
+          "slug": "056-hiperextension-de-rodilla-apoyada-en-silla",
+          "series": 3,
+          "dosis": "10 reps",
+          "descanso": null,
+          "notas": null
+        },
+        {
+          "slug": "057-extension-de-rodilla-sentado-con-banda-elastica",
+          "series": 3,
+          "dosis": "10 reps",
+          "descanso": null,
+          "notas": null
+        },
+        {
+          "slug": "050-flexion-de-cadera-sentado",
+          "series": 3,
+          "dosis": "10 reps",
+          "descanso": null,
+          "notas": null
+        },
+        {
+          "slug": "058-subir-un-escalon",
+          "series": 3,
+          "dosis": "10 reps",
+          "descanso": null,
+          "notas": null
+        },
+        {
+          "slug": "059-bajar-escalon-lateral",
+          "series": 3,
+          "dosis": "10 reps",
+          "descanso": null,
+          "notas": null
+        },
+        {
+          "slug": "051-desplazamiento-lateral-con-banda-elastica",
+          "series": 3,
+          "dosis": "10 reps",
+          "descanso": null,
+          "notas": "Que la rodilla esté siempre alineada con tu tobillo"
+        },
+        {
+          "slug": "060-equilibrio-sobre-una-pierna",
+          "series": 3,
+          "dosis": "10 reps",
+          "descanso": null,
+          "notas": null
+        },
+        {
+          "slug": "061-zancada-inversa",
+          "series": 3,
+          "dosis": "10 reps",
+          "descanso": null,
+          "notas": null
+        },
+        {
+          "slug": "052-puente-de-hombros-y-gluteos-y-apoyo-prono",
+          "series": 3,
+          "dosis": "10 reps",
+          "descanso": null,
+          "notas": null
+        },
+        {
+          "slug": "053-aductor-isometrico-con-pelota-rodillas-flexionadas",
+          "series": 3,
+          "dosis": "10 reps",
+          "descanso": null,
+          "notas": null
+        },
+        {
+          "slug": "004-la-almeja",
+          "series": 3,
+          "dosis": "10 reps",
+          "descanso": null,
+          "notas": null
+        },
+        {
+          "slug": "062-estiramiento-femoral-sentado",
+          "series": 3,
+          "dosis": "10 reps",
+          "descanso": null,
+          "notas": null
+        },
+        {
+          "slug": "063-estiramiento-de-flexores-de-cadera-con-silla",
+          "series": 3,
+          "dosis": "10 reps",
+          "descanso": null,
+          "notas": null
+        },
+        {
+          "slug": "064-estiramiento-de-la-banda-iliotibial-de-pie",
+          "series": 3,
+          "dosis": "10 reps",
+          "descanso": null,
+          "notas": null
+        },
+        {
+          "slug": "054-estiramiento-de-cuadriceps-de-pie",
+          "series": 3,
+          "dosis": "10 reps",
+          "descanso": null,
+          "notas": null
+        },
+        {
+          "slug": "065-estiramiento-de-aductores-sentado",
+          "series": 3,
+          "dosis": "10 reps",
+          "descanso": null,
+          "notas": null
+        }
+      ]
+    },
+    {
+      "nombre": "Ejercicio hernia lumbar (fase post-aguda) - AP",
+      "descripcion": "El mejor aliado para el tratamiento de los síntomas por hernia o protusión es el ejercicio físico y el trabajo muscular. Deberás realizarlo cuando la fase aguda haya remitido. Aquí tienes algunos ejercicios y estiramientos que pueden ayudar a tu recuperación y evitar recidivas. El tiempo, series, repeticiones y ejercicios contraindicados en tu caso deberán ser descritos por tu fisioterapeuta.",
+      "items": [
+        {
+          "slug": "116-rotacion-lumbar-tumbado",
+          "series": 3,
+          "dosis": "10 reps",
+          "descanso": null,
+          "notas": null
+        },
+        {
+          "slug": "117-encogimientos",
+          "series": 3,
+          "dosis": "10 reps",
+          "descanso": null,
+          "notas": null
+        },
+        {
+          "slug": "118-elevacion-de-la-pelvis-tumbado-boca-arriba-pies-apoyados",
+          "series": 3,
+          "dosis": "10 reps",
+          "descanso": null,
+          "notas": null
+        },
+        {
+          "slug": "109-fortalecimiento-de-gluteo-medio-y-menor",
+          "series": 3,
+          "dosis": "10 reps",
+          "descanso": null,
+          "notas": null
+        },
+        {
+          "slug": "119-activacion-multifidus-en-pronacion",
+          "series": 3,
+          "dosis": "10 reps",
+          "descanso": null,
+          "notas": null
+        },
+        {
+          "slug": "120-plancha-con-apoyo-de-antebrazos",
+          "series": 3,
+          "dosis": "10 reps",
+          "descanso": null,
+          "notas": null
+        }
+      ]
+    },
+    {
+      "nombre": "Ejercicio terapéutico ARTROSIS de CADERA en casa : COVID-19",
+      "descripcion": "Trabajo de fortalecimiento para mejorar los síntomas de la artrosis de cadera y/o para evitar su progresión. El tiempo, repeticiones, series y ejercicios contraindicados según tu condición deberán ser pautados por tu fisioterapeuta. El trabajo deberá ser siempre progresivo (las repeticiones son orientativas). LIRIOS DUEÑAS. FISIOTERAPEUTA. Universitat de València.",
+      "items": [
+        {
+          "slug": "121-isometrico-cuadriceps-sentado",
+          "series": 3,
+          "dosis": "10 reps",
+          "descanso": null,
+          "notas": "Realiza una contracción del cuádriceps. Mantenla durante 6-8 segundos."
+        },
+        {
+          "slug": "122-isometrico-femoral-sentado",
+          "series": 3,
+          "dosis": "10 reps",
+          "descanso": null,
+          "notas": "Realiza una contracción del biceps femoral, para ello empuja con tu pierna contra la silla. Mantenla 6-8 segundos."
+        },
+        {
+          "slug": "058-subir-un-escalon",
+          "series": 3,
+          "dosis": "12 reps",
+          "descanso": null,
+          "notas": null
+        },
+        {
+          "slug": "051-desplazamiento-lateral-con-banda-elastica",
+          "series": 4,
+          "dosis": "12 reps",
+          "descanso": null,
+          "notas": "2 series caminando hacia la izquierda, 2 series caminando hacia la derecha."
+        },
+        {
+          "slug": "123-abduccion-de-una-pierna-recostado-en-el-suelo",
+          "series": 4,
+          "dosis": "12 reps",
+          "descanso": null,
+          "notas": "2 series a cada lado."
+        },
+        {
+          "slug": "124-balanceo-adelante-en-cuadrupedia",
+          "series": 3,
+          "dosis": "12 reps",
+          "descanso": null,
+          "notas": "Trabajo de movilidad"
+        },
+        {
+          "slug": "125-balanceo-atras-en-cuadrupedia",
+          "series": 3,
+          "dosis": "12 reps",
+          "descanso": null,
+          "notas": "Trabajo de movilidad"
+        },
+        {
+          "slug": "107-estiramiento-de-gluteo-e-isquiotibiales",
+          "series": 3,
+          "dosis": "10 reps",
+          "descanso": null,
+          "notas": "Mantén cada estiramiento 10-15 segundos. Repítelo 5 veces."
+        }
+      ]
+    },
+    {
+      "nombre": "Ejercicio terapéutico ARTROSIS de RODILLA en casa : COVID-19.",
+      "descripcion": "Para la artrosis de rodilla, las guías clínicas recomiendan realizar trabajo de fuerza del tren inferior, adaptado a cada paciente. Es muy importante empezar previamente con enseñanza sobre el dolor/movimiento. Os proponemos distintos ejercicios. La selección de los mismos, el número de series y repeticiones y la intensidad deberán ser pautados por tu fisioterapeuta. LIRIOS DUEÑAS. Fisioterapeuta.",
+      "items": [
+        {
+          "slug": "043-elevacion-de-talones-de-pie-apoyado",
+          "series": 3,
+          "dosis": "15 reps",
+          "descanso": null,
+          "notas": null
+        },
+        {
+          "slug": "049-abduccion-de-cadera-con-apoyo-en-silla",
+          "series": 3,
+          "dosis": "15 reps",
+          "descanso": null,
+          "notas": null
+        },
+        {
+          "slug": "126-extension-de-cadera-de-pie-con-apoyo",
+          "series": 3,
+          "dosis": "15 reps",
+          "descanso": null,
+          "notas": "Cuidado, no arquear (extender) la espalda."
+        },
+        {
+          "slug": "121-isometrico-cuadriceps-sentado",
+          "series": 3,
+          "dosis": "10 reps",
+          "descanso": null,
+          "notas": "Realizar una contracción del cuádriceps. Mantenerla 6-8 seg. Repetir 10 veces. Descanso de 30 segundos. 2 series más."
+        },
+        {
+          "slug": "050-flexion-de-cadera-sentado",
+          "series": 3,
+          "dosis": "15 reps",
+          "descanso": null,
+          "notas": null
+        },
+        {
+          "slug": "053-aductor-isometrico-con-pelota-rodillas-flexionadas",
+          "series": 3,
+          "dosis": "15 reps",
+          "descanso": null,
+          "notas": null
+        },
+        {
+          "slug": "062-estiramiento-femoral-sentado",
+          "series": 5,
+          "dosis": "15 seg",
+          "descanso": null,
+          "notas": null
+        },
+        {
+          "slug": "063-estiramiento-de-flexores-de-cadera-con-silla",
+          "series": 5,
+          "dosis": "15 seg",
+          "descanso": null,
+          "notas": null
+        }
+      ]
+    },
+    {
+      "nombre": "Ejercicio terapéutico DOLOR LUMBAR en casa (2) : COVID-19.",
+      "descripcion": "El mejor aliado para el tratamiento y/o prevención de los síntomas por lumbalgia es el ejercicio terapéutico. Deberás realizarlo cuando la fase aguda haya remitido. Aquí tienes algunos ejercicios y estiramientos que pueden ayudar a tu recuperación y evitar recidivas. El tiempo, series, repeticiones y ejercicios contraindicados en tu caso deberán ser descritos por tu fisioterapeuta.",
+      "items": [
+        {
+          "slug": "132-correr-y-andar",
+          "series": 3,
+          "dosis": "10 reps",
+          "descanso": null,
+          "notas": "Andar/trotar a paso firme durante 5 min."
+        },
+        {
+          "slug": "133-sombra-de-boxeo",
+          "series": 3,
+          "dosis": "25 reps",
+          "descanso": null,
+          "notas": "Dar puñetazos al aire mientras mantenemos la zona del CORE contraída (llevar ombligo hacia \"adentro y arriba\")."
+        },
+        {
+          "slug": "134-media-sentadilla",
+          "series": 3,
+          "dosis": "15 reps",
+          "descanso": null,
+          "notas": null
+        },
+        {
+          "slug": "135-elevacion-alterna-de-brazo-y-pierna-de-rodillas",
+          "series": 3,
+          "dosis": "15 reps",
+          "descanso": null,
+          "notas": null
+        },
+        {
+          "slug": "127-encogimiento-de-pelvis-tumbado-en-el-suelo",
+          "series": 3,
+          "dosis": "15 reps",
+          "descanso": null,
+          "notas": null
+        },
+        {
+          "slug": "116-rotacion-lumbar-tumbado",
+          "series": 3,
+          "dosis": "15 reps",
+          "descanso": null,
+          "notas": "Ejercicio de control: mantener una pierna fija, y con la otra tocamos con la rodilla el suelo y volvemos a la posición 0"
+        },
+        {
+          "slug": "128-bajada-alterna-de-una-pierna-flexionada-en-90",
+          "series": 3,
+          "dosis": "15 reps",
+          "descanso": null,
+          "notas": "Mantener la zona lumbar en contacto con el suelo en todo momento (pelvis neutra)"
+        },
+        {
+          "slug": "129-encogimientos-abdominales-oblicuos-mano-en-la-cabeza",
+          "series": 3,
+          "dosis": "15 reps",
+          "descanso": null,
+          "notas": "Tiempo espiratorio"
+        },
+        {
+          "slug": "130-puente-de-hombros-brazos-atras",
+          "series": 3,
+          "dosis": "15 reps",
+          "descanso": null,
+          "notas": "Elevar la pelvis y zona lumbar, sin despegar del suelo la zona dorsal"
+        },
+        {
+          "slug": "131-plancha-con-apoyo-de-rodillas",
+          "series": 4,
+          "dosis": "30 seg",
+          "descanso": null,
+          "notas": null
+        },
+        {
+          "slug": "136-plancha-lateral-con-apoyo-rodillas",
+          "series": 4,
+          "dosis": "30 seg",
+          "descanso": null,
+          "notas": "2 series de cada lado"
+        },
+        {
+          "slug": "006-estiramiento-del-gato",
+          "series": 3,
+          "dosis": "15 reps",
+          "descanso": null,
+          "notas": null
+        },
+        {
+          "slug": "095-estiramiento-lumbar-de-rodillas",
+          "series": 3,
+          "dosis": "10 reps",
+          "descanso": null,
+          "notas": "Mantener 60 segundos"
+        },
+        {
+          "slug": "003-estiramiento-lumbar-en-rotacion",
+          "series": 3,
+          "dosis": "10 reps",
+          "descanso": null,
+          "notas": "Mantener 60 segundos cada lado"
+        },
+        {
+          "slug": "137-extension-de-tronco-tumbado-prono",
+          "series": 3,
+          "dosis": "10 reps",
+          "descanso": null,
+          "notas": "Empezar apoyando los codos. Si no existe dolor, mantener 2 series de 30 segundos."
+        }
+      ]
+    },
+    {
+      "nombre": "Ejercicio terapéutico PRÓTESIS de RODILLA en casa (Fase 2): COVID-19.",
+      "descripcion": "Tras una prótesis de rodilla, es MUY IMPORTANTE conocer y respetar las precauciones y contraindicaciones. Pregunta a tu cirujano y fisioterapeuta y haz lo que te digan, porque son ellos quienes saben lo que debes y no debes hacer. Siempre consúltales antes de hacer cualquier ejercicio de rehabilitación. Aquí te proponemos algunos ejercicios. Pero es tu fisioterapeuta quien tiene que dosificarlos.",
+      "items": [
+        {
+          "slug": "043-elevacion-de-talones-de-pie-apoyado",
+          "series": 3,
+          "dosis": "10 reps",
+          "descanso": null,
+          "notas": null
+        },
+        {
+          "slug": "121-isometrico-cuadriceps-sentado",
+          "series": 3,
+          "dosis": "10 reps",
+          "descanso": null,
+          "notas": "Realizar una contracción del cuádriceps. Mantenerla 3-8 seg."
+        },
+        {
+          "slug": "056-hiperextension-de-rodilla-apoyada-en-silla",
+          "series": 3,
+          "dosis": "10 reps",
+          "descanso": null,
+          "notas": "Mantén cada contracción 3-8 segundos."
+        },
+        {
+          "slug": "017-extension-de-pierna-sentado",
+          "series": 3,
+          "dosis": "10 reps",
+          "descanso": null,
+          "notas": null
+        },
+        {
+          "slug": "138-aduccion-de-cadera-sentado-con-almohada",
+          "series": 3,
+          "dosis": "10 reps",
+          "descanso": null,
+          "notas": "Mantén cada contracción 3-8 segundos."
+        },
+        {
+          "slug": "086-flexion-de-rodilla-autoasistida",
+          "series": 3,
+          "dosis": "10 reps",
+          "descanso": null,
+          "notas": "Dobla la rodilla el máx. que puedas. Ayúdate con la pierna sana. Mantén la posición de máx. flexión durante 6-10 seg."
+        },
+        {
+          "slug": "088-flexion-de-rodilla-de-pie-con-apoyo",
+          "series": 3,
+          "dosis": "10 reps",
+          "descanso": null,
+          "notas": "Dobla la rodilla el máximo que puedas. Mantén 3-8 segundos la posición conseguida de máxima flexión de rodilla."
+        }
+      ]
+    },
+    {
+      "nombre": "Escoliosis",
+      "descripcion": "Ejercicios recomendados para escoliosis. Recuerda que los programas de ejercicios debe diseñarlos y supervisarlos un fisioterapeuta.",
+      "items": [
+        {
+          "slug": "139-rotacion-toracica-en-cuadrupedia",
+          "series": 3,
+          "dosis": "12 reps",
+          "descanso": null,
+          "notas": null
+        },
+        {
+          "slug": "003-estiramiento-lumbar-en-rotacion",
+          "series": 3,
+          "dosis": "12 reps",
+          "descanso": null,
+          "notas": null
+        },
+        {
+          "slug": "135-elevacion-alterna-de-brazo-y-pierna-de-rodillas",
+          "series": 3,
+          "dosis": "12 reps",
+          "descanso": null,
+          "notas": "Realizar por lado"
+        },
+        {
+          "slug": "140-rotacion-toracica-sentado",
+          "series": 3,
+          "dosis": "10 reps",
+          "descanso": null,
+          "notas": "Realizar 2 veces por lado"
+        }
+      ]
+    },
+    {
+      "nombre": "FORTALECIMIENTO + AERÓBICO : para MAYORES en casa. COVID-19.",
+      "descripcion": "Objetivo: mantener la condición física por el confinamiento por el COVID. Para > de 65 años. Si padece alguna enfermedad cardíaca o respiratoria consulte ANTES con su fisioterapeuta. PARE si se marea o encuentra mal. Si algún ejerc. le provoca dolor superior a 3/10, pase al siguiente. No superar el 5/10 de la escala de fatiga. Alternaremos ejerc. de fuerza con ejerc. aeróbicos. LIRIOS DUEÑAS.",
+      "items": [
+        {
+          "slug": "087-elevacion-de-rodillas-o-skipping",
+          "series": 3,
+          "dosis": "60 seg",
+          "descanso": null,
+          "notas": "Subiendo las rodillas, a paso firme"
+        },
+        {
+          "slug": "043-elevacion-de-talones-de-pie-apoyado",
+          "series": 3,
+          "dosis": "12 reps",
+          "descanso": null,
+          "notas": "30 segundos de descanso entre series"
+        },
+        {
+          "slug": "049-abduccion-de-cadera-con-apoyo-en-silla",
+          "series": 3,
+          "dosis": "12 reps",
+          "descanso": null,
+          "notas": "30 segundos de descanso entre series"
+        },
+        {
+          "slug": "143-flexion-de-caderas-alternas-hacia-el-codo-contrario",
+          "series": 3,
+          "dosis": "60 seg",
+          "descanso": null,
+          "notas": "Anda por el pasillo tocando con el codo la rodilla contraria y alternado de lado a cada paso"
+        },
+        {
+          "slug": "126-extension-de-cadera-de-pie-con-apoyo",
+          "series": 3,
+          "dosis": "12 reps",
+          "descanso": null,
+          "notas": "30 segundos de descanso entre series"
+        },
+        {
+          "slug": "144-paladas-de-kayak-con-barra",
+          "series": 3,
+          "dosis": "60 seg",
+          "descanso": null,
+          "notas": null
+        },
+        {
+          "slug": "058-subir-un-escalon",
+          "series": 3,
+          "dosis": "12 reps",
+          "descanso": null,
+          "notas": "Sube un cajón o escalón. Cada vez inicie la subida con una pierna. 30 seg. de descanso entre series"
+        },
+        {
+          "slug": "133-sombra-de-boxeo",
+          "series": 3,
+          "dosis": "60 seg",
+          "descanso": null,
+          "notas": "Anda por el pasillo dando puñetazos hacia adelante"
+        },
+        {
+          "slug": "145-levantarse-desde-sentado",
+          "series": 3,
+          "dosis": "12 reps",
+          "descanso": null,
+          "notas": "Descanso de 30 segundos entre series"
+        },
+        {
+          "slug": "062-estiramiento-femoral-sentado",
+          "series": 1,
+          "dosis": "5 reps",
+          "descanso": null,
+          "notas": "Mantén cada estiramiento 6-10 segundos. Descansa 10 segundos entre estiramientos"
+        },
+        {
+          "slug": "063-estiramiento-de-flexores-de-cadera-con-silla",
+          "series": 1,
+          "dosis": "5 reps",
+          "descanso": null,
+          "notas": "Mantén cada estiramiento 6-10 segundos. Descansa 10 segundos entre estiramientos"
+        },
+        {
+          "slug": "146-estiramiento-elevador-de-la-escapula",
+          "series": 1,
+          "dosis": "5 reps",
+          "descanso": null,
+          "notas": "Mantén cada estiramiento 6-10 segundos. Descansa 10 segundos entre estiramientos"
+        },
+        {
+          "slug": "033-estiramiento-para-trapecio-superior-sentado",
+          "series": 1,
+          "dosis": "5 reps",
+          "descanso": null,
+          "notas": "Mantén cada estiramiento 6-10 segundos. Descansa 10 segundos entre estiramientos"
+        }
+      ]
+    },
+    {
+      "nombre": "Hernia lumbar: Fortalecimiento del core",
+      "descripcion": "Algunos ejercicios recomendados para fortalecer, y movilizar la zona del core, y así mejorar los síntomas de posibles hernias de disco. Este protocolo debe personalizarlo el fisioterapeuta con especial atención, dependiendo del paciente en cuestión, y de su patología específica, y por tanto, el tiempo de trabajo, descansos, ángulos de trabajo, etc, serán variables.",
+      "items": [
+        {
+          "slug": "135-elevacion-alterna-de-brazo-y-pierna-de-rodillas",
+          "series": 3,
+          "dosis": "10 reps",
+          "descanso": null,
+          "notas": null
+        },
+        {
+          "slug": "130-puente-de-hombros-brazos-atras",
+          "series": 3,
+          "dosis": "10 reps",
+          "descanso": null,
+          "notas": null
+        },
+        {
+          "slug": "006-estiramiento-del-gato",
+          "series": 3,
+          "dosis": "10 reps",
+          "descanso": null,
+          "notas": null
+        },
+        {
+          "slug": "095-estiramiento-lumbar-de-rodillas",
+          "series": 3,
+          "dosis": "10 reps",
+          "descanso": null,
+          "notas": null
+        },
+        {
+          "slug": "003-estiramiento-lumbar-en-rotacion",
+          "series": 3,
+          "dosis": "10 reps",
+          "descanso": null,
+          "notas": null
+        }
+      ]
+    },
+    {
+      "nombre": "Protocolo Lumbalgia",
+      "descripcion": "Elegir los ejercicios adecuados dependiendo del estado del paciente. Cualquier protocolo debe ser pautado por un fisioterapeuta.",
+      "items": [
+        {
+          "slug": "026-estiramiento-de-gemelo-de-pie",
+          "series": 3,
+          "dosis": "15 seg",
+          "descanso": null,
+          "notas": "Realizar 3 veces para 1 serie"
+        },
+        {
+          "slug": "106-media-sentadilla-y-elevacion-de-gemelos",
+          "series": 3,
+          "dosis": "12 reps",
+          "descanso": null,
+          "notas": null
+        },
+        {
+          "slug": "009-encogimientos-abdominales-con-las-rodillas-flexionadas-y-apo",
+          "series": 3,
+          "dosis": "15 reps",
+          "descanso": null,
+          "notas": null
+        },
+        {
+          "slug": "007-contraccion-abdominal-con-botella-de-agua",
+          "series": 3,
+          "dosis": "10 reps",
+          "descanso": null,
+          "notas": null
+        },
+        {
+          "slug": "149-estiramiento-del-piramidal-con-piernas-cruzadas",
+          "series": 3,
+          "dosis": "15 seg",
+          "descanso": null,
+          "notas": "Realizar 3 veces para 1 serie"
+        },
+        {
+          "slug": "118-elevacion-de-la-pelvis-tumbado-boca-arriba-pies-apoyados",
+          "series": 3,
+          "dosis": "10 reps",
+          "descanso": null,
+          "notas": null
+        },
+        {
+          "slug": "273-contraccion-abdominal-profunda-con-elevacion-de-una-pierna",
+          "series": 3,
+          "dosis": "12 seg",
+          "descanso": null,
+          "notas": "Realizar 3 veces para 1 serie"
+        },
+        {
+          "slug": "230-estiramiento-de-gluteo-e-isquiotibial",
+          "series": 3,
+          "dosis": "15 seg",
+          "descanso": null,
+          "notas": "Realizar 3 veces para 1 serie"
+        }
+      ]
+    },
+    {
+      "nombre": "Protocolo lumbalgia-AP",
+      "descripcion": "El mejor tratamiento para el tratamiento de la lumbalgia, y para evitar recidivas, es el trabajo de fortalecimiento de la zona del core. Acompáñalo de estiramientos de las zonas glútea y paravertebral. Elegir los ejercicios adecuados dependiendo del estado del paciente. Cualquier protocolo debe ser pautado por un fisioterapeuta.",
+      "items": [
+        {
+          "slug": "116-rotacion-lumbar-tumbado",
+          "series": 3,
+          "dosis": "10 reps",
+          "descanso": null,
+          "notas": null
+        },
+        {
+          "slug": "117-encogimientos",
+          "series": 3,
+          "dosis": "10 reps",
+          "descanso": null,
+          "notas": "Tiempo espiratorio: ombligo hacia dentro y arriba."
+        },
+        {
+          "slug": "273-contraccion-abdominal-profunda-con-elevacion-de-una-pierna",
+          "series": 3,
+          "dosis": "10 reps",
+          "descanso": null,
+          "notas": "Tiempo espiratorio: ombligo hacia dentro y arriba."
+        },
+        {
+          "slug": "118-elevacion-de-la-pelvis-tumbado-boca-arriba-pies-apoyados",
+          "series": 3,
+          "dosis": "10 reps",
+          "descanso": null,
+          "notas": "Tiempo espiratorio: ombligo hacia dentro y arriba."
+        },
+        {
+          "slug": "131-plancha-con-apoyo-de-rodillas",
+          "series": 3,
+          "dosis": "10 reps",
+          "descanso": null,
+          "notas": "Ombligo hacia dentro y arriba."
+        },
+        {
+          "slug": "004-la-almeja",
+          "series": 3,
+          "dosis": "10 reps",
+          "descanso": null,
+          "notas": null
+        },
+        {
+          "slug": "274-activacion-multifidus-sentado",
+          "series": 3,
+          "dosis": "10 reps",
+          "descanso": null,
+          "notas": "Tiempo espiratorio: ombligo hacia dentro y arriba."
+        },
+        {
+          "slug": "139-rotacion-toracica-en-cuadrupedia",
+          "series": 3,
+          "dosis": "10 reps",
+          "descanso": null,
+          "notas": null
+        },
+        {
+          "slug": "230-estiramiento-de-gluteo-e-isquiotibial",
+          "series": 3,
+          "dosis": "10 reps",
+          "descanso": null,
+          "notas": null
+        },
+        {
+          "slug": "149-estiramiento-del-piramidal-con-piernas-cruzadas",
+          "series": 3,
+          "dosis": "10 reps",
+          "descanso": null,
+          "notas": null
+        },
+        {
+          "slug": "003-estiramiento-lumbar-en-rotacion",
+          "series": 3,
+          "dosis": "10 reps",
+          "descanso": null,
+          "notas": null
+        },
+        {
+          "slug": "095-estiramiento-lumbar-de-rodillas",
+          "series": 3,
+          "dosis": "10 reps",
+          "descanso": null,
+          "notas": null
+        }
+      ]
+    },
+    {
+      "nombre": "Pubalgia o osteopatía de pubis. Semana 1 y 2",
+      "descripcion": "Ejercicios para la mejora del dolor inguinal crónico, también llamado pubalgia o osteopatía de pubis. Esta lesión requiere mucha precaución con deportes como el fútbol, running en distancias largas, atletismo. El tiempo, series, repeticiones debe prescribirlas un fisioterapeuta",
+      "items": [
+        {
+          "slug": "081-estiramiento-de-femoral-con-apoyo-elevado",
+          "series": 3,
+          "dosis": "10 seg",
+          "descanso": null,
+          "notas": "Realizar 4 veces para 1 serie"
+        },
+        {
+          "slug": "120-plancha-con-apoyo-de-antebrazos",
+          "series": 3,
+          "dosis": "1 minutes",
+          "descanso": null,
+          "notas": null
+        },
+        {
+          "slug": "275-estiramiento-de-psoas-con-zancada-adelante",
+          "series": 3,
+          "dosis": "15 seg",
+          "descanso": null,
+          "notas": "Realizar 4 veces para 1 serie"
+        },
+        {
+          "slug": "053-aductor-isometrico-con-pelota-rodillas-flexionadas",
+          "series": 3,
+          "dosis": "12 reps",
+          "descanso": null,
+          "notas": null
+        },
+        {
+          "slug": "110-adductor-isometrico-con-pelota-tumbado",
+          "series": 3,
+          "dosis": "10 seg",
+          "descanso": null,
+          "notas": "Realizar 4 veces para 1 serie"
+        },
+        {
+          "slug": "276-deslizamiento-lateral-aductor",
+          "series": 3,
+          "dosis": "12 reps",
+          "descanso": null,
+          "notas": null
+        }
+      ]
+    },
+    {
+      "nombre": "Rehabilitación de esguince de tobillo",
+      "descripcion": "Protocolo de ejercicios para rehabilitación tras una lesión de esguince de tobillo. Las series, repeticiones, etc, debe ser prescrito por un fisioterapeuta.",
+      "items": [
+        {
+          "slug": "112-flexion-plantar-y-dorsiflexion",
+          "series": 3,
+          "dosis": "12 reps",
+          "descanso": null,
+          "notas": null
+        },
+        {
+          "slug": "206-eversion-e-inversion",
+          "series": 3,
+          "dosis": "12 reps",
+          "descanso": null,
+          "notas": null
+        },
+        {
+          "slug": "278-cuarto-de-sentadilla-con-ayuda",
+          "series": 3,
+          "dosis": "10 reps",
+          "descanso": null,
+          "notas": "Utilizamos nuestro peso para realizar una dorsiflexión del pie, no debemos forzar."
+        },
+        {
+          "slug": "279-elevacion-de-gemelos-sobre-escalon",
+          "series": 3,
+          "dosis": "12 reps",
+          "descanso": null,
+          "notas": null
+        },
+        {
+          "slug": "068-equilibrio-a-una-pierna-sobre-almohada",
+          "series": 3,
+          "dosis": "10 seg",
+          "descanso": null,
+          "notas": "Realizar 3 veces por pie"
+        }
+      ]
+    },
+    {
+      "nombre": "Rehabilitación Ligamento Cruzado Anterior: Fase 1",
+      "descripcion": "Ejercicios para las primeras semanas, tras la operación de Ligamento Cruzado Anterior. Las series, repeticiones, etc las debe prescribir un fisioterapeuta.",
+      "items": [
+        {
+          "slug": "016-extension-de-rodilla-por-gravedad",
+          "series": 3,
+          "dosis": "10 seg",
+          "descanso": null,
+          "notas": "Realizar 3 veces por pierna"
+        },
+        {
+          "slug": "082-flexion-activa-de-rodilla",
+          "series": 3,
+          "dosis": "12 reps",
+          "descanso": null,
+          "notas": null
+        },
+        {
+          "slug": "111-contraccion-doble-de-cuadriceps-e-isquiotibiales",
+          "series": 3,
+          "dosis": "10 seg",
+          "descanso": null,
+          "notas": "Realizar 3 veces para una serie"
+        },
+        {
+          "slug": "147-elevacion-de-una-pierna-en-extension",
+          "series": 3,
+          "dosis": "10 reps",
+          "descanso": null,
+          "notas": null
+        },
+        {
+          "slug": "134-media-sentadilla",
+          "series": 3,
+          "dosis": "10 reps",
+          "descanso": null,
+          "notas": null
+        },
+        {
+          "slug": "060-equilibrio-sobre-una-pierna",
+          "series": 3,
+          "dosis": "10 seg",
+          "descanso": null,
+          "notas": "Realizar 3 veces por pie"
+        }
+      ]
+    },
+    {
+      "nombre": "Tendinopatia del tendón de Aquiles",
+      "descripcion": "Ejercicios y estiramientos para tendinopatía del tendón de Aquiles, el número de series, repeticiones, etc, solo es orientativo. Tu fisioterapeuta debe configurar adecuadamente este protocolo para que se adapte a tu lesión.",
+      "items": [
+        {
+          "slug": "259-arrugar-una-toalla-con-los-dedos-del-pie",
+          "series": 3,
+          "dosis": "12 reps",
+          "descanso": null,
+          "notas": "Realizar 24 en total"
+        },
+        {
+          "slug": "115-equilibrio-a-una-pierna-sobre-toalla",
+          "series": 3,
+          "dosis": "10 seg",
+          "descanso": null,
+          "notas": "Realizar 2 veces por pie para una serie."
+        },
+        {
+          "slug": "026-estiramiento-de-gemelo-de-pie",
+          "series": 3,
+          "dosis": "15 seg",
+          "descanso": null,
+          "notas": "Realizar 2 veces por pie para una serie."
+        },
+        {
+          "slug": "240-estiramiento-de-soleo-de-pie",
+          "series": 3,
+          "dosis": "15 seg",
+          "descanso": null,
+          "notas": "Realizar 3 veces por pie para una serie"
+        },
+        {
+          "slug": "029-estiramiento-de-la-fascia-plantar",
+          "series": 3,
+          "dosis": "20 seg",
+          "descanso": null,
+          "notas": "Realizar 2 veces por pie para una serie."
+        }
+      ]
+    },
+    {
+      "nombre": "Tendinopatia tendón rotuliano",
+      "descripcion": "Ejercicios para la mejora de la tendinopatia del tendón rotuliano o rodilla del saltador. Esta lesión requiere mucha precaución con deportes donde se realizan saltos, por ejemplo baloncesto, voleibol, fútbol, saltos en atletismo, balonmano, etc. El tiempo, series, repeticiones debe prescribirlas una fisioterapeuta. Os adjuntamos también ejercicios de estiramiento.",
+      "items": [
+        {
+          "slug": "004-la-almeja",
+          "series": 3,
+          "dosis": "12 reps",
+          "descanso": null,
+          "notas": null
+        },
+        {
+          "slug": "287-extension-de-gemelos-de-pie",
+          "series": 3,
+          "dosis": "12 reps",
+          "descanso": null,
+          "notas": null
+        },
+        {
+          "slug": "240-estiramiento-de-soleo-de-pie",
+          "series": 3,
+          "dosis": "10 reps",
+          "descanso": null,
+          "notas": "Realizar 3 veces para una serie"
+        },
+        {
+          "slug": "081-estiramiento-de-femoral-con-apoyo-elevado",
+          "series": 3,
+          "dosis": "12 seg",
+          "descanso": null,
+          "notas": "Realizar 3 veces para una serie"
+        },
+        {
+          "slug": "288-sentadilla-excentrica-a-una-pierna",
+          "series": 3,
+          "dosis": "10 reps",
+          "descanso": null,
+          "notas": null
+        }
+      ]
+    }
+  ]
+}

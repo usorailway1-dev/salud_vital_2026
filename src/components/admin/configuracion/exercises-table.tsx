@@ -1,14 +1,17 @@
 "use client";
 
+import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useMemo, useState, useTransition } from "react";
 
+import { cn } from "@/lib/cn";
+import { normalizeForSearch } from "@/lib/patients";
 import { Badge, Card, Notice } from "@/components/ui/primitives";
 import { Field, SubmitButton } from "@/components/ui/controls";
 import { FileButton } from "@/components/ui/file-picker";
 import { ConfirmSheet, Dialog } from "@/components/ui/sheet";
 import { useToast } from "@/components/ui/toast";
-import { IconPlay, IconPlus } from "@/components/ui/icons";
+import { IconAlert, IconPlay, IconPlus, IconSearch } from "@/components/ui/icons";
 import { deleteExercise, saveExercise } from "@/server/actions/configuracion";
 import type { ExerciseRow } from "@/server/queries/configuracion";
 
@@ -18,10 +21,32 @@ import type { ExerciseRow } from "@/server/queries/configuracion";
  * De aquí salen las rutinas que el fisioterapeuta arma para cada paciente, y
  * el video es el que el paciente ve en su app, así que un ejercicio en uso no
  * se puede borrar: el servidor lo impide y la tabla lo dice antes.
+ *
+ * Son casi trescientos desde que se importó el catálogo de PROET, de ahí el
+ * buscador. El filtro de «sin validar» es el que de verdad importa: esas
+ * ilustraciones son dibujos generados que a veces no representan el
+ * movimiento, y esta es la lista de trabajo para irlas sustituyendo. Sin ella
+ * lo provisional se queda para siempre, porque nadie sabe qué falta.
  */
 export function ExercisesTable({ exercises }: { exercises: ExerciseRow[] }) {
   const [editing, setEditing] = useState<ExerciseRow | "nuevo" | null>(null);
   const [deleting, setDeleting] = useState<ExerciseRow | null>(null);
+  const [term, setTerm] = useState("");
+  const [soloPendientes, setSoloPendientes] = useState(false);
+
+  const pendientes = useMemo(
+    () => exercises.filter((row) => row.mediaProvisional).length,
+    [exercises],
+  );
+
+  const visibles = useMemo(() => {
+    const needle = normalizeForSearch(term);
+    return exercises.filter((row) => {
+      if (soloPendientes && !row.mediaProvisional) return false;
+      if (!needle) return true;
+      return normalizeForSearch(row.name).includes(needle);
+    });
+  }, [exercises, term, soloPendientes]);
 
   return (
     <Card className="overflow-hidden">
@@ -31,7 +56,8 @@ export function ExercisesTable({ exercises }: { exercises: ExerciseRow[] }) {
             Catálogo de ejercicios
           </h2>
           <p className="text-[12.5px] text-muted">
-            Lo que Fisioterapia puede asignar en una rutina, con su video.
+            Lo que Fisioterapia puede asignar en una rutina, con su ilustración
+            y su video.
           </p>
         </div>
         <button
@@ -44,10 +70,63 @@ export function ExercisesTable({ exercises }: { exercises: ExerciseRow[] }) {
         </button>
       </div>
 
+      {pendientes > 0 && (
+        <div className="border-b border-line px-5 py-3">
+          <Notice tone="warn" icon={<IconAlert size={16} />}>
+            {pendientes === 1
+              ? "Un ejercicio lleva una ilustración sin validar."
+              : `${pendientes} ejercicios llevan ilustraciones sin validar.`}{" "}
+            Vienen del catálogo importado y algunas no representan el
+            movimiento. Sustitúyelas por material propio y el aviso desaparece.
+          </Notice>
+        </div>
+      )}
+
+      <div className="flex flex-wrap items-center gap-3 border-b border-line px-5 py-3">
+        <div className="relative min-w-[220px] flex-1">
+          <span
+            className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted"
+            aria-hidden="true"
+          >
+            <IconSearch size={16} />
+          </span>
+          <input
+            type="search"
+            value={term}
+            onChange={(event) => setTerm(event.target.value)}
+            placeholder="Busca un ejercicio"
+            aria-label="Buscar en el catálogo de ejercicios"
+            className="sv-input h-10 min-h-10 pl-10 text-[13px]"
+          />
+        </div>
+
+        {pendientes > 0 && (
+          <button
+            type="button"
+            onClick={() => setSoloPendientes((valor) => !valor)}
+            aria-pressed={soloPendientes}
+            className={cn(
+              "sv-press rounded-full border px-3.5 py-2 text-[12.5px] font-semibold transition-colors",
+              soloPendientes
+                ? "border-navy bg-navy text-white"
+                : "border-line-2 bg-white text-ink-2",
+            )}
+          >
+            Sin validar ({pendientes})
+          </button>
+        )}
+
+        <p className="text-[12px] text-muted" role="status">
+          {visibles.length === exercises.length
+            ? `${exercises.length} ejercicios`
+            : `${visibles.length} de ${exercises.length}`}
+        </p>
+      </div>
+
       <div className="sv-scroll-x">
-        <table className="w-full min-w-[760px]">
+        <table className="w-full min-w-[820px]">
           <caption className="sr-only">
-            Ejercicios con su duración, video y uso en rutinas
+            Ejercicios con su zona, material visual y uso en rutinas
           </caption>
           <thead>
             <tr className="bg-table-head">
@@ -55,10 +134,10 @@ export function ExercisesTable({ exercises }: { exercises: ExerciseRow[] }) {
                 Ejercicio
               </th>
               <th scope="col" className="sv-label px-3 py-2.5 text-left text-muted">
-                Duración
+                Zona
               </th>
               <th scope="col" className="sv-label px-3 py-2.5 text-left text-muted">
-                Video
+                Material
               </th>
               <th scope="col" className="sv-label px-3 py-2.5 text-right text-muted">
                 En rutinas
@@ -69,55 +148,94 @@ export function ExercisesTable({ exercises }: { exercises: ExerciseRow[] }) {
             </tr>
           </thead>
           <tbody>
-            {exercises.map((row) => (
-              <tr key={row.id} className="border-t border-line">
-                <td className="px-5 py-2.5">
-                  <p className="text-[13.5px] font-semibold text-navy">{row.name}</p>
-                  <p className="line-clamp-1 text-[12px] text-muted">
-                    {row.instructions}
-                  </p>
-                </td>
-                <td className="px-3 py-2.5 text-[12.5px] text-ink-2">
-                  {row.durationLabel}
-                </td>
-                <td className="px-3 py-2.5">
-                  {row.videoUrl ? (
-                    <Badge tone="green">
-                      <IconPlay size={12} /> Con video
-                    </Badge>
-                  ) : (
-                    <Badge tone="neutral">Sin video</Badge>
-                  )}
-                </td>
-                <td className="px-3 py-2.5 text-right text-[13px] font-semibold tabular-nums text-navy">
-                  {row.programs}
-                </td>
-                <td className="px-5 py-2.5">
-                  <div className="flex items-center justify-end gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setEditing(row)}
-                      className="sv-btn sv-btn-secondary h-9 min-h-9 px-3 text-[12px]"
-                    >
-                      Editar
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setDeleting(row)}
-                      disabled={row.programs > 0}
-                      title={
-                        row.programs > 0
-                          ? "Está en uso en alguna rutina"
-                          : undefined
-                      }
-                      className="sv-btn sv-btn-danger h-9 min-h-9 px-3 text-[12px] disabled:opacity-40"
-                    >
-                      Borrar
-                    </button>
-                  </div>
+            {visibles.length === 0 ? (
+              <tr className="border-t border-line">
+                <td
+                  colSpan={5}
+                  className="px-5 py-6 text-center text-[13px] text-muted"
+                >
+                  Ningún ejercicio con ese criterio.
                 </td>
               </tr>
-            ))}
+            ) : (
+              visibles.map((row) => (
+                <tr key={row.id} className="border-t border-line">
+                  <td className="px-5 py-2.5">
+                    <div className="flex items-center gap-3">
+                      <span className="flex h-10 w-14 shrink-0 items-center justify-center overflow-hidden rounded-[10px] bg-bg-2 text-muted">
+                        {row.imageUrl ? (
+                          <Image
+                            src={row.imageUrl}
+                            alt=""
+                            width={56}
+                            height={40}
+                            unoptimized
+                            className="h-full w-full bg-white object-contain"
+                          />
+                        ) : (
+                          <IconPlay size={15} />
+                        )}
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block text-[13.5px] font-semibold text-navy">
+                          {row.name}
+                        </span>
+                        <span className="line-clamp-1 block text-[12px] text-muted">
+                          {row.instructions}
+                        </span>
+                      </span>
+                    </div>
+                  </td>
+                  <td className="px-3 py-2.5 text-[12.5px] text-ink-2">
+                    {row.regionLabel}
+                  </td>
+                  <td className="px-3 py-2.5">
+                    <div className="flex flex-wrap gap-1.5">
+                      {row.videoUrl && (
+                        <Badge tone="green">
+                          <IconPlay size={12} /> Video
+                        </Badge>
+                      )}
+                      {row.mediaProvisional ? (
+                        <Badge tone="orange">Sin validar</Badge>
+                      ) : row.imageUrl ? (
+                        <Badge tone="blue">Ilustración</Badge>
+                      ) : null}
+                      {!row.videoUrl && !row.imageUrl && (
+                        <Badge tone="neutral">Sin material</Badge>
+                      )}
+                    </div>
+                  </td>
+                  <td className="px-3 py-2.5 text-right text-[13px] font-semibold tabular-nums text-navy">
+                    {row.programs}
+                  </td>
+                  <td className="px-5 py-2.5">
+                    <div className="flex items-center justify-end gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setEditing(row)}
+                        className="sv-btn sv-btn-secondary h-9 min-h-9 px-3 text-[12px]"
+                      >
+                        Editar
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDeleting(row)}
+                        disabled={row.programs > 0}
+                        title={
+                          row.programs > 0
+                            ? "Está en uso en alguna rutina"
+                            : undefined
+                        }
+                        className="sv-btn sv-btn-danger h-9 min-h-9 px-3 text-[12px] disabled:opacity-40"
+                      >
+                        Borrar
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))
+            )}
           </tbody>
         </table>
       </div>

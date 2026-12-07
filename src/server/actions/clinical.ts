@@ -682,9 +682,14 @@ const programSchema = z.object({
         exerciseId: z.string().min(1),
         sets: z.number().int().min(1).max(10),
         repsOrTime: z.string().min(1, "Indica repeticiones o tiempo."),
-        rest: z.string().min(1, "Indica el descanso."),
+        /*
+         * El descanso es opcional: de 875 prescripciones reales de la clínica
+         * solo 8 lo anotaban. Exigirlo obligaba a inventar un valor.
+         */
+        rest: z.string().optional(),
         rhythm: z.string().optional(),
         side: z.string().optional(),
+        notes: z.string().max(300).optional(),
       }),
     )
     .min(1, "Agrega al menos un ejercicio."),
@@ -747,9 +752,10 @@ export async function saveExerciseProgram(
           exerciseId: row.exerciseId,
           sets: row.sets,
           repsOrTime: row.repsOrTime,
-          rest: row.rest,
+          rest: row.rest?.trim() || null,
           rhythm: row.rhythm?.trim() || null,
           side: row.side?.trim() || null,
+          notes: row.notes?.trim() || null,
           order: index,
         },
       });

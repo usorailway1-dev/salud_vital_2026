@@ -3,6 +3,7 @@ import "server-only";
 import { prisma } from "@/lib/db";
 import { toHHMM } from "@/lib/format";
 import { signedUrl } from "@/lib/storage";
+import { exerciseRegionLabel } from "@/lib/exercise-region";
 import {
   parseList,
   ROOM_KIND_LABEL,
@@ -125,6 +126,10 @@ export type ExerciseRow = {
   tint: string;
   videoKey: string | null;
   videoUrl: string | null;
+  imageUrl: string | null;
+  /** La ilustración viene del catálogo importado y nadie la ha validado. */
+  mediaProvisional: boolean;
+  regionLabel: string;
   /** En cuántos programas se está usando ahora mismo. */
   programs: number;
 };
@@ -300,6 +305,9 @@ export async function getConfigBoard(now = new Date()): Promise<ConfigBoard> {
       tint: exercise.tint,
       videoKey: exercise.videoKey,
       videoUrl: exercise.videoKey ? signedUrl(exercise.videoKey) : null,
+      imageUrl: exercise.imageKey ? signedUrl(exercise.imageKey) : null,
+      mediaProvisional: exercise.mediaStatus === "PROVISIONAL",
+      regionLabel: exerciseRegionLabel(exercise.region),
       programs: exercise._count.programItems,
     })),
     settings,
