@@ -351,12 +351,64 @@ menos las de los ejercicios que se prescriban.**
 
 ---
 
+## Documentos para imprimir
+
+Los PDF se generan en el servidor (`src/server/pdf/documents.tsx`) y se piden a
+`/api/documentos?tipo=…&id=…`, que vuelve a comprobar permisos en cada
+descarga. Hay cinco:
+
+| Documento | Quién lo imprime |
+|---|---|
+| **Receta médica** | el médico desde el expediente, y el paciente desde su app |
+| **Indicaciones** | el profesional del área, y el paciente |
+| **Rutina de ejercicios** | el fisioterapeuta desde el expediente, y el paciente |
+| **Resultado de laboratorio** | laboratorio desde su panel, el profesional tratante y el paciente |
+| **Comprobante de pago** | recepción y el paciente |
+
+Todos comparten membrete: isotipo, nombre de la clínica y la sucursal con su
+dirección, que es lo que exige la NOM-004 para identificar dónde se expidió el
+documento. La sucursal se lee de `Branch`; si no hubiera ninguna, el documento
+se emite igual con el nombre de la marca.
+
+### La cédula profesional
+
+Es obligatoria al dar de alta a un profesional en **Usuarios y catálogos ›
+Profesionales** (mínimo 4 caracteres; el servidor rechaza el alta sin ella) y
+se imprime en la receta, en las indicaciones y en la rutina de ejercicios, en
+el bloque del profesional y otra vez en el pie junto a la firma electrónica.
+
+### Dos decisiones que conviene conocer
+
+**La rutina se imprime como está guardada, no como está en pantalla.** El botón
+solo aparece cuando hay una rutina enviada: si el fisioterapeuta acaba de mover
+algo sin enviarlo, entregarle al paciente una hoja distinta de la que ve en su
+app sería peor que no imprimir.
+
+**El resultado de laboratorio solo se imprime publicado.** Una hoja con
+membrete da por bueno el resultado, y en «Validación» todavía no lo ha firmado
+nadie.
+
+### Acentos
+
+Se escriben. Las fuentes estándar del PDF usan WinAnsiEncoding, que incluye
+á é í ó ú ñ ü ¿ ¡; se comprobó leyendo el flujo del documento generado. Los
+documentos decían «Cedula profesional» y «34 anos» por una precaución heredada
+que no hacía falta.
+
+---
+
 ## Recursos gráficos pendientes
 
 `public/brand/isotipo.svg` y `public/brand/logo.svg` son **marcadores de
 posición**: hay que reemplazarlos por el isotipo vertical y el logotipo
 horizontal oficiales de Salud Vital. Faltan también `icon-192.png` e
 `icon-512.png` que referencia el manifiesto de la PWA.
+
+**Hay una tercera copia del isotipo**: la función `Isotipo` de
+`src/server/pdf/documents.tsx`, que lo dibuja con primitivas vectoriales
+porque `@react-pdf` no interpreta archivos SVG y un PNG se vería borroso al
+imprimir. Al cambiar el isotipo oficial hay que tocar también esa función, o el
+membrete de las recetas seguirá con el provisional.
 
 ---
 

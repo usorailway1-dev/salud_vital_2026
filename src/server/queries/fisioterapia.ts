@@ -2,6 +2,7 @@ import "server-only";
 
 import { prisma } from "@/lib/db";
 import { signedUrl } from "@/lib/storage";
+import { doseChips, isDurationLike } from "@/lib/exercise-dose";
 import {
   dayKey,
   dayNumber,
@@ -129,21 +130,6 @@ export type TodayRoutine = {
 };
 
 /**
- * Los descansos pueden venir como duración ("45 s") o como nota
- * ("Ritmo lento", "Sin descanso"); solo anteponemos "Descanso" a las
- * primeras para no leer "Descanso Ritmo lento".
- */
-function isDuration(text: string): boolean {
-  return /^\d/.test(text.trim());
-}
-
-function restChipOf(rest: string | null): string | null {
-  const value = rest?.trim();
-  if (!value) return null;
-  return isDuration(value) ? `Descanso ${value}` : value;
-}
-
-/**
  * Segundo dato del sheet: repeticiones o tiempo, según lo que traiga la
  * dosis. La etiqueta ya dice "Reps", así que la quitamos del valor para que
  * en la columna solo se lea "12" o "10 por lado".
@@ -170,7 +156,7 @@ function thirdFact(item: {
   side: string | null;
 }): RoutineFact {
   const rest = item.rest?.trim() ?? "";
-  if (isDuration(rest)) return { label: "Descanso", value: rest };
+  if (isDurationLike(rest)) return { label: "Descanso", value: rest };
   if (item.rhythm) return { label: "Ritmo", value: item.rhythm };
   if (item.side) return { label: "Lado", value: item.side };
   return { label: "Descanso", value: rest || "Libre" };
@@ -216,11 +202,7 @@ export async function getTodayRoutine(
     imageUrl: item.exercise.imageKey ? signedUrl(item.exercise.imageKey) : null,
     mediaProvisional: item.exercise.mediaStatus === "PROVISIONAL",
     notes: item.notes,
-    chips: [
-      `${item.sets} ${item.sets === 1 ? "serie" : "series"}`,
-      item.repsOrTime.trim(),
-      restChipOf(item.rest),
-    ].filter((chip): chip is string => Boolean(chip)),
+    chips: doseChips(item),
     facts: [
       { label: "Series", value: String(item.sets) },
       doseFact(item.repsOrTime),

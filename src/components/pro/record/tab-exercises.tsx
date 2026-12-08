@@ -11,6 +11,7 @@ import {
   IconDumbbell,
   IconLayers,
   IconPlus,
+  IconPrinter,
   IconTrash,
 } from "@/components/ui/icons";
 import { saveExerciseProgram } from "@/server/actions/clinical";
@@ -451,6 +452,24 @@ export function TabExercises({
               <IconLayers size={16} />
               Guardar como plantilla
             </button>
+
+            {/*
+              Imprime lo que está guardado, no lo que hay en pantalla: si el
+              fisioterapeuta acaba de mover algo sin enviarlo, entregarle al
+              paciente una hoja distinta de la que ve en su app sería peor que
+              no imprimir nada. Por eso solo aparece con rutina enviada.
+            */}
+            {program && (
+              <a
+                href={`/api/documentos?tipo=rutina&id=${program.id}`}
+                target="_blank"
+                rel="noreferrer"
+                className="sv-btn sv-btn-secondary h-11 min-h-11 px-4 text-[13px]"
+              >
+                <IconPrinter size={16} />
+                Imprimir rutina
+              </a>
+            )}
           </div>
         </Card>
 

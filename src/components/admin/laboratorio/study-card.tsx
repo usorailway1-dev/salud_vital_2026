@@ -6,7 +6,13 @@ import { useState, useTransition } from "react";
 import { Badge, Card } from "@/components/ui/primitives";
 import { ConfirmSheet } from "@/components/ui/sheet";
 import { useToast } from "@/components/ui/toast";
-import { IconBell, IconCheck, IconEdit, IconFlask } from "@/components/ui/icons";
+import {
+  IconBell,
+  IconCheck,
+  IconEdit,
+  IconFlask,
+  IconPrinter,
+} from "@/components/ui/icons";
 import { StageBar } from "@/components/laboratorio/stage-bar";
 import { ValuesEditor } from "@/components/admin/laboratorio/values-editor";
 import { DocumentsPanel } from "@/components/admin/laboratorio/documents-panel";
@@ -195,9 +201,26 @@ export function StudyCard({
           )}
 
           {row.stage === "READY" && (
-            <p className="text-[12.5px] text-muted">
-              Publicado. Para corregirlo hay que emitir un estudio nuevo.
-            </p>
+            <>
+              {/*
+                El informe con membrete que genera Salud Vital a partir de los
+                valores capturados. Es distinto del archivo que el laboratorio
+                adjunta: este sale siempre, aunque nadie haya subido nada, y es
+                el que se entrega en ventanilla a quien no usa la app.
+              */}
+              <a
+                href={`/api/documentos?tipo=laboratorio&id=${row.id}`}
+                target="_blank"
+                rel="noreferrer"
+                className="sv-btn sv-btn-secondary h-10 min-h-10 px-3.5 text-[12.5px]"
+              >
+                <IconPrinter size={15} />
+                Imprimir resultado
+              </a>
+              <p className="text-[12.5px] text-muted">
+                Publicado. Para corregirlo hay que emitir un estudio nuevo.
+              </p>
+            </>
           )}
         </div>
       )}

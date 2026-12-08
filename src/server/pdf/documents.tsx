@@ -1,25 +1,37 @@
 import "server-only";
 
 import {
+  Circle,
   Document,
   Page,
+  Path,
+  Rect,
   StyleSheet,
+  Svg,
   Text,
   View,
   renderToBuffer,
 } from "@react-pdf/renderer";
 import { longDate, money, shortDate } from "@/lib/format";
+import { doseLine } from "@/lib/exercise-dose";
 
 /**
  * Documentos PDF reales (spec §2, §7.8, §9.2).
  * Membrete, cédula profesional y firma electrónica interna verificable
  * (hash + sello de tiempo), conforme a lo descrito en §13.
+ *
+ * **Los acentos se escriben.** Las fuentes estándar del PDF usan
+ * WinAnsiEncoding, que incluye á é í ó ú ñ ü ¿ ¡ y las comillas angulares; se
+ * comprobó leyendo el flujo del documento. Una receta que dice "Cedula
+ * profesional" y "34 anos" es la que el paciente lleva a la farmacia, así que
+ * no hay motivo para dejarla así.
  */
 
 const NAVY = "#0E3B52";
 const MUTED = "#55677A";
 const LINE = "#E2E9F2";
 const ICE = "#EAF1FB";
+const SKY = "#A9C6EE";
 
 const styles = StyleSheet.create({
   page: {
@@ -39,8 +51,10 @@ const styles = StyleSheet.create({
     paddingBottom: 12,
     marginBottom: 18,
   },
+  brandRow: { flexDirection: "row", alignItems: "center", gap: 10 },
   brand: { fontSize: 18, fontFamily: "Helvetica-Bold", color: NAVY },
   brandSub: { fontSize: 7.5, color: MUTED, letterSpacing: 1, marginTop: 2 },
+  brandPlace: { fontSize: 7.5, color: MUTED, marginTop: 2 },
   docKind: { fontSize: 11, fontFamily: "Helvetica-Bold", textAlign: "right" },
   docMeta: { fontSize: 8, color: MUTED, textAlign: "right", marginTop: 2 },
   block: { marginBottom: 14 },
@@ -73,6 +87,24 @@ const styles = StyleSheet.create({
   itemName: { fontFamily: "Helvetica-Bold", fontSize: 10.5 },
   itemDose: { color: MUTED, marginTop: 2, fontSize: 9.5 },
   itemNote: { color: MUTED, marginTop: 1, fontSize: 9 },
+  itemNoteStrong: {
+    marginTop: 3,
+    fontSize: 9,
+    fontFamily: "Helvetica-Bold",
+    color: NAVY,
+  },
+  /* Casillas para marcar los días en papel. */
+  checkRow: { flexDirection: "row", gap: 3, paddingTop: 2 },
+  checkBox: {
+    width: 15,
+    height: 15,
+    borderWidth: 0.7,
+    borderColor: LINE,
+    borderRadius: 2.5,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  checkDay: { fontSize: 6, color: MUTED },
   tableHead: {
     flexDirection: "row",
     backgroundColor: ICE,
@@ -109,18 +141,79 @@ const styles = StyleSheet.create({
   signatureOk: { fontSize: 8.5, fontFamily: "Helvetica-Bold", color: "#0F7A5E" },
 });
 
+/**
+ * Datos de la clínica que encabezan el documento.
+ *
+ * La sucursal se pasa desde fuera porque el membrete de una receta tiene que
+ * decir dónde se expidió (NOM-004: institución que la emite). Si no llega, el
+ * documento sale igual con el nombre de la marca: es preferible a no poder
+ * emitirlo.
+ */
+export type ClinicIdentity = {
+  name: string;
+  tagline: string;
+  branchName: string | null;
+  address: string | null;
+  phone: string | null;
+};
+
+export const CLINIC_DEFAULT: ClinicIdentity = {
+  name: "Salud Vital",
+  tagline: "Unidad de atención médica",
+  branchName: null,
+  address: null,
+  phone: null,
+};
+
+/**
+ * Isotipo de la marca, dibujado con primitivas vectoriales.
+ *
+ * No se carga `public/brand/isotipo.svg`: `@react-pdf` no interpreta archivos
+ * SVG, solo sus propias primitivas, y un PNG se vería borroso al imprimir.
+ * Las coordenadas son las mismas que las del archivo —hay que tocar los dos
+ * cuando llegue el isotipo definitivo, y el README lo advierte.
+ */
+function Isotipo({ size = 34 }: { size?: number }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 64 64">
+      <Rect x={0} y={0} width={64} height={64} rx={16} fill={NAVY} />
+      <Path
+        d="M14 34h8l4-10 7 20 4-10h13"
+        stroke={SKY}
+        strokeWidth={3.6}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        fill="none"
+      />
+      <Circle cx={32} cy={18} r={4} fill={SKY} />
+    </Svg>
+  );
+}
+
 type Header = {
   kind: string;
   folio: string;
   issuedAt: Date;
+  clinic?: ClinicIdentity;
 };
 
-function Letterhead({ kind, folio, issuedAt }: Header) {
+function Letterhead({ kind, folio, issuedAt, clinic = CLINIC_DEFAULT }: Header) {
+  const lugar = [clinic.branchName, clinic.address]
+    .filter(Boolean)
+    .join(" · ");
+
   return (
     <View style={styles.header}>
-      <View>
-        <Text style={styles.brand}>Salud Vital</Text>
-        <Text style={styles.brandSub}>UNIDAD DE ATENCION MEDICA</Text>
+      <View style={styles.brandRow}>
+        <Isotipo />
+        <View>
+          <Text style={styles.brand}>{clinic.name}</Text>
+          <Text style={styles.brandSub}>{clinic.tagline.toUpperCase()}</Text>
+          {lugar ? <Text style={styles.brandPlace}>{lugar}</Text> : null}
+          {clinic.phone ? (
+            <Text style={styles.brandPlace}>Tel. {clinic.phone}</Text>
+          ) : null}
+        </View>
       </View>
       <View>
         <Text style={styles.docKind}>{kind}</Text>
@@ -144,9 +237,9 @@ function SignatureFooter({
 }) {
   return (
     <View style={styles.footer} fixed>
-      <Text style={styles.signatureOk}>Firma electronica verificada</Text>
+      <Text style={styles.signatureOk}>Firma electrónica verificada</Text>
       <Text style={styles.signature}>
-        {professional} · Cedula profesional {cedula}
+        {professional} · Cédula profesional {cedula}
       </Text>
       <Text style={styles.signature}>
         Sello de tiempo {signedAt.toISOString()} · Huella {hash.slice(0, 32)}…
@@ -178,7 +271,8 @@ function PatientBlock({
         <Text style={styles.label}>PACIENTE</Text>
         <Text style={styles.value}>{patientName}</Text>
         <Text style={styles.itemNote}>
-          Expediente {folio} · {age} anos · {sex === "F" ? "Mujer" : sex === "M" ? "Hombre" : "No especificado"}
+          Expediente {folio} · {age} años ·{" "}
+          {sex === "F" ? "Mujer" : sex === "M" ? "Hombre" : "No especificado"}
         </Text>
       </View>
       <View style={styles.col}>
@@ -212,6 +306,7 @@ export type PrescriptionPdfInput = {
   }[];
   indications?: string | null;
   signatureHash: string;
+  clinic?: ClinicIdentity;
 };
 
 function PrescriptionDoc(props: PrescriptionPdfInput) {
@@ -222,20 +317,25 @@ function PrescriptionDoc(props: PrescriptionPdfInput) {
       language="es-MX"
     >
       <Page size="LETTER" style={styles.page}>
-        <Letterhead kind="RECETA MEDICA" folio={props.folio} issuedAt={props.issuedAt} />
+        <Letterhead
+          kind="RECETA MÉDICA"
+          folio={props.folio}
+          issuedAt={props.issuedAt}
+          clinic={props.clinic}
+        />
 
         <View style={[styles.block, styles.twoCols]}>
           <View style={styles.col}>
-            <Text style={styles.label}>MEDICO TRATANTE</Text>
+            <Text style={styles.label}>MÉDICO TRATANTE</Text>
             <Text style={styles.value}>{props.professionalName}</Text>
             <Text style={styles.itemNote}>
-              {props.specialty} · Cedula {props.cedula}
+              {props.specialty} · Cédula profesional {props.cedula}
             </Text>
           </View>
           <View style={styles.col}>
             <Text style={styles.label}>VIGENCIA</Text>
             <Text style={styles.value}>Hasta el {shortDate(props.validUntil)}</Text>
-            <Text style={styles.itemNote}>30 dias a partir de su emision</Text>
+            <Text style={styles.itemNote}>30 días a partir de su emisión</Text>
           </View>
         </View>
 
@@ -299,13 +399,19 @@ export type InstructionsPdfInput = {
   rows: { indication: string; frequency: string }[];
   observations?: string | null;
   signatureHash: string;
+  clinic?: ClinicIdentity;
 };
 
 function InstructionsDoc(props: InstructionsPdfInput) {
   return (
     <Document title={`Indicaciones ${props.folio} · Salud Vital`} language="es-MX">
       <Page size="LETTER" style={styles.page}>
-        <Letterhead kind="INDICACIONES" folio={props.folio} issuedAt={props.issuedAt} />
+        <Letterhead
+          kind="INDICACIONES"
+          folio={props.folio}
+          issuedAt={props.issuedAt}
+          clinic={props.clinic}
+        />
 
         <PatientBlock
           patientName={props.patientName}
@@ -319,14 +425,14 @@ function InstructionsDoc(props: InstructionsPdfInput) {
           <Text style={styles.label}>EMITIDAS POR</Text>
           <Text style={styles.value}>{props.professionalName}</Text>
           <Text style={styles.itemNote}>
-            {props.specialty} · Cedula {props.cedula}
+            {props.specialty} · Cédula profesional {props.cedula}
           </Text>
         </View>
 
         <Text style={styles.sectionTitle}>Indicaciones</Text>
         <View style={styles.tableHead}>
-          <Text style={[styles.th, { flex: 2 }]}>INDICACION</Text>
-          <Text style={[styles.th, { flex: 1 }]}>FRECUENCIA / DURACION</Text>
+          <Text style={[styles.th, { flex: 2 }]}>INDICACIÓN</Text>
+          <Text style={[styles.th, { flex: 1 }]}>FRECUENCIA / DURACIÓN</Text>
         </View>
         {props.rows.map((row, index) => (
           <View key={index} style={styles.tableRow}>
@@ -377,6 +483,7 @@ export type LabReportPdfInput = {
     flag: string;
   }[];
   signatureHash: string;
+  clinic?: ClinicIdentity;
 };
 
 const FLAG_LABEL: Record<string, string> = {
@@ -393,6 +500,7 @@ function LabReportDoc(props: LabReportPdfInput) {
           kind="RESULTADO DE LABORATORIO"
           folio={props.folio}
           issuedAt={props.validatedAt}
+          clinic={props.clinic}
         />
 
         <View style={[styles.block, styles.twoCols]}>
@@ -400,7 +508,7 @@ function LabReportDoc(props: LabReportPdfInput) {
             <Text style={styles.label}>PACIENTE</Text>
             <Text style={styles.value}>{props.patientName}</Text>
             <Text style={styles.itemNote}>
-              Expediente {props.patientFolio} · {props.patientAge} anos
+              Expediente {props.patientFolio} · {props.patientAge} años
             </Text>
           </View>
           <View style={styles.col}>
@@ -452,8 +560,8 @@ function LabReportDoc(props: LabReportPdfInput) {
         ))}
 
         <Text style={styles.notice}>
-          Estos resultados deben interpretarse junto con tu historia clinica. Tu
-          medico los revisara en tu proxima consulta.
+          Estos resultados deben interpretarse junto con tu historia clínica. Tu
+          médico los revisará en tu próxima consulta.
         </Text>
 
         <View style={styles.footer} fixed>
@@ -485,6 +593,7 @@ export type ReceiptPdfInput = {
   lines: { label: string; amount: number }[];
   total: number;
   method: string;
+  clinic?: ClinicIdentity;
 };
 
 function ReceiptDoc(props: ReceiptPdfInput) {
@@ -495,6 +604,7 @@ function ReceiptDoc(props: ReceiptPdfInput) {
           kind="COMPROBANTE DE PAGO"
           folio={props.folio}
           issuedAt={props.issuedAt}
+          clinic={props.clinic}
         />
 
         <View style={[styles.block, styles.twoCols]}>
@@ -518,7 +628,7 @@ function ReceiptDoc(props: ReceiptPdfInput) {
         </View>
 
         <View style={styles.tableHead}>
-          <Text style={[styles.th, { flex: 3 }]}>DESCRIPCION</Text>
+          <Text style={[styles.th, { flex: 3 }]}>DESCRIPCIÓN</Text>
           <Text style={[styles.th, { flex: 1, textAlign: "right" }]}>IMPORTE</Text>
         </View>
         {props.lines.map((line, index) => (
@@ -545,7 +655,7 @@ function ReceiptDoc(props: ReceiptPdfInput) {
 
         <Text style={styles.notice}>
           Este comprobante no es una factura fiscal (CFDI). Si requieres
-          facturacion, solicitala en recepcion con tus datos fiscales.
+          facturación, solicítala en recepción con tus datos fiscales.
         </Text>
       </Page>
     </Document>
@@ -554,4 +664,148 @@ function ReceiptDoc(props: ReceiptPdfInput) {
 
 export function renderReceiptPdf(input: ReceiptPdfInput) {
   return renderToBuffer(<ReceiptDoc {...input} />);
+}
+
+// ------------------------------------------------- Rutina de Fisioterapia
+
+export type RoutinePdfInput = {
+  folio: string;
+  issuedAt: Date;
+  programName: string;
+  weekCurrent: number;
+  weekTotal: number;
+  estimatedMinutes: number;
+  patientName: string;
+  patientFolio: string;
+  patientAge: number;
+  patientSex: string;
+  allergies: string;
+  professionalName: string;
+  specialty: string;
+  cedula: string;
+  exercises: {
+    name: string;
+    sets: number;
+    repsOrTime: string;
+    rest: string | null;
+    rhythm: string | null;
+    side: string | null;
+    notes: string | null;
+    instructions: string;
+  }[];
+  /** Hay ilustraciones del catálogo importado sin revisar por la clínica. */
+  hasProvisionalMedia: boolean;
+  clinic?: ClinicIdentity;
+};
+
+/**
+ * Rutina de ejercicios para llevarse a casa (spec §8.2).
+ *
+ * El paciente la hace sin nadie delante, así que la hoja lleva las
+ * indicaciones completas de cada ejercicio y no solo la dosis: en papel no hay
+ * vídeo al que recurrir cuando se le olvide cómo era el movimiento.
+ *
+ * Las casillas de los días se imprimen a propósito. Es lo que la clínica hacía
+ * en papel y lo que consigue que la hoja se use en vez de acabar en un cajón;
+ * además le da al fisioterapeuta algo que mirar en la siguiente sesión cuando
+ * el paciente no usa la app.
+ */
+function RoutineDoc(props: RoutinePdfInput) {
+  return (
+    <Document
+      title={`Rutina ${props.folio} · Salud Vital`}
+      author="Salud Vital"
+      language="es-MX"
+    >
+      <Page size="LETTER" style={styles.page}>
+        <Letterhead
+          kind="RUTINA DE EJERCICIOS"
+          folio={props.folio}
+          issuedAt={props.issuedAt}
+          clinic={props.clinic}
+        />
+
+        <View style={[styles.block, styles.twoCols]}>
+          <View style={styles.col}>
+            <Text style={styles.label}>PROGRAMA</Text>
+            <Text style={styles.value}>{props.programName}</Text>
+            <Text style={styles.itemNote}>
+              Semana {props.weekCurrent} de {props.weekTotal} · aprox.{" "}
+              {props.estimatedMinutes} min por sesión
+            </Text>
+          </View>
+          <View style={styles.col}>
+            <Text style={styles.label}>FISIOTERAPEUTA</Text>
+            <Text style={styles.value}>{props.professionalName}</Text>
+            <Text style={styles.itemNote}>
+              {props.specialty} · Cédula profesional {props.cedula}
+            </Text>
+          </View>
+        </View>
+
+        <PatientBlock
+          patientName={props.patientName}
+          folio={props.patientFolio}
+          age={props.patientAge}
+          sex={props.patientSex}
+          allergies={props.allergies}
+        />
+
+        <Text style={styles.sectionTitle}>Ejercicios</Text>
+        {props.exercises.map((exercise, index) => (
+          <View key={index} style={styles.item} wrap={false}>
+            <Text style={styles.itemIndex}>{index + 1}.</Text>
+            <View style={styles.itemBody}>
+              <Text style={styles.itemName}>{exercise.name}</Text>
+              <Text style={styles.itemDose}>{doseLine(exercise)}</Text>
+              <Text style={styles.itemNote}>{exercise.instructions}</Text>
+              {exercise.notes ? (
+                <Text style={styles.itemNoteStrong}>
+                  Para ti: {exercise.notes}
+                </Text>
+              ) : null}
+            </View>
+            <View style={styles.checkRow}>
+              {DIAS.map((dia, i) => (
+                <View key={i} style={styles.checkBox}>
+                  <Text style={styles.checkDay}>{dia}</Text>
+                </View>
+              ))}
+            </View>
+          </View>
+        ))}
+
+        <Text style={styles.notice}>
+          Marca una casilla cada día que completes el ejercicio. Si alguno te
+          duele, detente y avísale a tu fisioterapeuta antes de la siguiente
+          sesión: el dolor no forma parte del ejercicio.
+          {props.hasProvisionalMedia
+            ? " Las ilustraciones de la app son orientativas y están pendientes de revisión: guíate por estas indicaciones."
+            : ""}
+        </Text>
+
+        <View style={styles.footer} fixed>
+          <Text style={styles.signature}>
+            {props.professionalName} · Cédula profesional {props.cedula} ·{" "}
+            {props.specialty}
+          </Text>
+          <Text style={styles.signature}>
+            Emitida el {longDate(props.issuedAt)} · Expediente{" "}
+            {props.patientFolio}
+          </Text>
+          <Text style={styles.signature}>
+            Rutina personal: está calculada para tu caso y no debe seguirla otra
+            persona.
+          </Text>
+        </View>
+      </Page>
+    </Document>
+  );
+}
+
+/** Iniciales de los días, de lunes a domingo. */
+const DIAS = ["L", "M", "M", "J", "V", "S", "D"];
+
+export function renderRoutinePdf(input: RoutinePdfInput) {
+  return renderToBuffer(<RoutineDoc {...input} />);
 }

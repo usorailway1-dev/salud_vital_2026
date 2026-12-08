@@ -1,5 +1,6 @@
 "use client";
 
+import { DownloadButton } from "@/components/app/salud/download-button";
 import { useState, useTransition } from "react";
 
 import { IconTrophy } from "@/components/ui/icons";
@@ -64,6 +65,21 @@ export function RoutineBoard({ routine }: { routine: TodayRoutine }) {
         doneCount={doneCount}
         total={routine.total}
       />
+
+      {/*
+        La hoja en papel no es un capricho: hay pacientes que hacen la rutina
+        sin el teléfono a mano, y la hoja lleva las indicaciones completas de
+        cada ejercicio además de las casillas para ir marcando los días.
+      */}
+      <div className="flex justify-end">
+        <DownloadButton
+          url={`/api/documentos?tipo=rutina&id=${routine.programId}`}
+          filename={`rutina-${routine.programName.toLowerCase().replace(/\s+/g, "-")}.pdf`}
+          label={`tu rutina ${routine.programName} en PDF`}
+          variant="button"
+          className="h-11 min-h-11 px-4 text-[13px]"
+        />
+      </div>
 
       {completed && (
         <div

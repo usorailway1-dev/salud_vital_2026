@@ -12,10 +12,13 @@ import {
 } from "@/lib/lab-documents";
 import { storage } from "@/lib/storage";
 import {
+  CLINIC_DEFAULT,
   renderInstructionsPdf,
   renderLabReportPdf,
   renderPrescriptionPdf,
   renderReceiptPdf,
+  renderRoutinePdf,
+  type ClinicIdentity,
 } from "@/server/pdf/documents";
 
 export const dynamic = "force-dynamic";
@@ -46,6 +49,8 @@ export async function GET(request: NextRequest) {
         return await labFile(id, user);
       case "comprobante":
         return await receipt(id, user);
+      case "rutina":
+        return await routine(id, user);
       default:
         return new Response("Tipo de documento desconocido", { status: 400 });
     }
@@ -67,6 +72,27 @@ function pdfResponse(buffer: Buffer, filename: string) {
   });
 }
 
+/**
+ * Membrete: nombre de la marca y sucursal donde se expide el documento.
+ *
+ * La sucursal importa porque una receta tiene que decir de dónde salió
+ * (NOM-004). Si por lo que sea no hay ninguna dada de alta, el documento se
+ * emite igual con el nombre de la marca: quedarse sin poder imprimir una
+ * receta sería peor.
+ */
+async function clinicIdentity(): Promise<ClinicIdentity> {
+  const branch = await prisma.branch.findFirst({
+    select: { name: true, address: true },
+    orderBy: { name: "asc" },
+  });
+  if (!branch) return CLINIC_DEFAULT;
+  return {
+    ...CLINIC_DEFAULT,
+    branchName: branch.name,
+    address: branch.address,
+  };
+}
+
 async function prescription(id: string, user: User) {
   const item = await prisma.prescription.findUnique({
     where: { id },
@@ -86,7 +112,9 @@ async function prescription(id: string, user: User) {
   if (!decision.allowed) return new Response(decision.reason, { status: 403 });
 
   const patient = item.record.patient;
+  const clinic = await clinicIdentity();
   const buffer = await renderPrescriptionPdf({
+    clinic,
     folio: `RX-${item.id.slice(-6).toUpperCase()}`,
     issuedAt: item.issuedAt,
     validUntil: item.validUntil,
@@ -126,7 +154,9 @@ async function instructions(id: string, user: User) {
   });
   const patient = item.record.patient;
 
+  const clinic = await clinicIdentity();
   const buffer = await renderInstructionsPdf({
+    clinic,
     folio: `IND-${item.id.slice(-6).toUpperCase()}`,
     issuedAt: item.sentAt ?? item.createdAt,
     patientName: patient.user.name,
@@ -185,7 +215,9 @@ async function labReport(id: string, user: User) {
     });
   }
 
+  const clinic = await clinicIdentity();
   const buffer = await renderLabReportPdf({
+    clinic,
     folio: `LAB-${study.id.slice(-6).toUpperCase()}`,
     studyName: study.name,
     patientName: study.patient.user.name,
@@ -307,7 +339,9 @@ async function receipt(id: string, user: User) {
     return new Response("Esta cita no tiene pagos registrados", { status: 409 });
   }
 
+  const clinic = await clinicIdentity();
   const buffer = await renderReceiptPdf({
+    clinic,
     folio: appointment.folio,
     issuedAt: paid[0].paidAt ?? appointment.startsAt,
     patientName: appointment.patient.user.name,
@@ -325,4 +359,112 @@ async function receipt(id: string, user: User) {
   });
 
   return pdfResponse(buffer, `comprobante-${appointment.folio}.pdf`);
+}
+
+
+/**
+ * Rutina de ejercicios en papel (spec §8.2).
+ *
+ * La imprimen dos personas distintas: el fisioterapeuta, que se la entrega al
+ * paciente en la sesión, y el propio paciente desde su app. Por eso el acceso
+ * se resuelve por las dos vías y el nombre que firma la hoja no es el de quien
+ * imprime, sino el del fisioterapeuta que la prescribió: una rutina firmada
+ * por el paciente no valdría de nada.
+ */
+async function routine(id: string, user: User) {
+  const program = await prisma.exerciseProgram.findUnique({
+    where: { id },
+    include: {
+      record: { include: { patient: { include: { user: true } } } },
+      exercises: { orderBy: { order: "asc" }, include: { exercise: true } },
+    },
+  });
+  if (!program) return new Response("No encontrado", { status: 404 });
+
+  const patient = program.record.patient;
+  const esSuya = user.patientId === patient.id;
+
+  if (!esSuya) {
+    const decision = await checkClinicalAccess(user, "clinical:read", {
+      patientId: patient.id,
+      specialty: program.record.specialty as Specialty,
+      resourceId: program.id,
+    });
+    if (!decision.allowed) return new Response(decision.reason, { status: 403 });
+  }
+
+  if (program.exercises.length === 0) {
+    return new Response("Esta rutina todavía no tiene ejercicios", {
+      status: 409,
+    });
+  }
+
+  /*
+   * Quién firma: el fisioterapeuta que atiende al paciente. Se busca por su
+   * última cita de Fisioterapia; si el paciente nunca ha tenido una —puede
+   * pasar con un alta reciente— se usa al profesional que está imprimiendo,
+   * y si tampoco lo hay, la hoja sale sin firma antes que no salir.
+   */
+  const cita = await prisma.appointment.findFirst({
+    where: {
+      patientId: patient.id,
+      service: { specialty: "FISIO" },
+      status: { not: "CANCELLED" },
+    },
+    orderBy: { startsAt: "desc" },
+    include: { professional: { include: { user: true } } },
+  });
+
+  const propio =
+    user.professional?.specialty === "FISIO"
+      ? await prisma.professional.findUnique({
+          where: { id: user.professional.id },
+          include: { user: true },
+        })
+      : null;
+
+  const firma = cita?.professional ?? propio;
+
+  const [clinic, provisionales] = await Promise.all([
+    clinicIdentity(),
+    prisma.exercise.count({
+      where: {
+        mediaStatus: "PROVISIONAL",
+        id: { in: program.exercises.map((item) => item.exerciseId) },
+      },
+    }),
+  ]);
+
+  const buffer = await renderRoutinePdf({
+    folio: `RUT-${program.id.slice(-6).toUpperCase()}`,
+    issuedAt: program.updatedAt,
+    programName: program.name,
+    weekCurrent: program.weekCurrent,
+    weekTotal: program.weekTotal,
+    estimatedMinutes: program.estimatedMinutes,
+    patientName: patient.user.name,
+    patientFolio: patient.folio,
+    patientAge: age(patient.birthDate),
+    patientSex: patient.sex,
+    allergies: patient.allergies,
+    professionalName: firma
+      ? `${firma.title} ${firma.user.name}`
+      : "Fisioterapia · Salud Vital",
+    specialty: firma?.subspecialty ?? "Fisioterapia",
+    cedula: firma?.cedula ?? "—",
+    exercises: program.exercises.map((item) => ({
+      name: item.exercise.name,
+      sets: item.sets,
+      repsOrTime: item.repsOrTime,
+      rest: item.rest,
+      rhythm: item.rhythm,
+      side: item.side,
+      notes: item.notes,
+      instructions: item.exercise.instructions,
+    })),
+    hasProvisionalMedia: provisionales > 0,
+    clinic,
+  });
+
+  return pdfResponse(buffer, `rutina-${patient.folio}.pdf`);
 }
