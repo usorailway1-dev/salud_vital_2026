@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentUser, homePathFor, SIN_ACCESO } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { BottomNav } from "@/components/app/bottom-nav";
 
@@ -12,7 +12,7 @@ import { BottomNav } from "@/components/app/bottom-nav";
 export default async function AppLayout({ children }: { children: ReactNode }) {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
-  if (!user.patientId) redirect("/");
+  if (!user.patientId) redirect(homePathFor(user) ?? SIN_ACCESO);
 
   const unread = await prisma.notification.count({
     where: { userId: user.id, readAt: null },

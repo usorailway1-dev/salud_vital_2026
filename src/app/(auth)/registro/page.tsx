@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getCurrentUser, homePathFor } from "@/lib/auth";
+import { getCurrentUser, homePathFor, SIN_ACCESO } from "@/lib/auth";
 import { RegisterForm } from "./register-form";
 
 export const metadata = { title: "Crear cuenta · Salud Vital" };
 
 export default async function RegistroPage() {
   const user = await getCurrentUser();
-  if (user) redirect(homePathFor(user.roles));
+  if (user) redirect(homePathFor(user) ?? SIN_ACCESO);
 
   return (
     <div className="animate-[var(--animate-enter)] space-y-5">

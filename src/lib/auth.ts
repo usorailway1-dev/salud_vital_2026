@@ -238,15 +238,9 @@ export async function attemptLogin(
   return { ok: true, user: { id: user.id, roles } };
 }
 
-/** Ruta de inicio según el rol principal (spec §2: `/` redirige por rol). */
-export function homePathFor(roles: Role[]): string {
-  if (roles.includes("PATIENT")) return "/app";
-  if (roles.includes("PROFESSIONAL")) return "/pro";
-  if (roles.includes("RECEPTION")) return "/admin/recepcion";
-  if (roles.includes("PHARMACY")) return "/admin/farmacia";
-  if (roles.includes("LAB")) return "/admin/laboratorio";
-  if (roles.includes("MARKETING")) return "/admin/marketing";
-  if (roles.includes("DIRECTOR")) return "/admin/operacion";
-  if (roles.includes("SUPERADMIN")) return "/admin/configuracion";
-  return "/login";
-}
+/*
+ * La regla de a dónde entra cada quien vive en `lib/landing.ts`, sin base de
+ * datos y sin `server-only`, para poder probarla sola. Se reexporta aquí
+ * porque este es el módulo que ya tenían a mano las pantallas.
+ */
+export { faltaParaEntrar, homePathFor, SIN_ACCESO } from "@/lib/landing";

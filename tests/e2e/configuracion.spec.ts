@@ -92,6 +92,51 @@ test.describe("personal y permisos", () => {
     await page.waitForURL(/\/admin/);
   });
 
+  /**
+   * El alta de un profesional son dos pasos —primero el usuario con su rol,
+   * después la ficha con especialidad, cédula y agenda— y entre uno y otro la
+   * cuenta ya puede iniciar sesión.
+   *
+   * Antes eso la dejaba atrapada: `/` la mandaba al portal, el portal la
+   * devolvía a `/` y el navegador cortaba con ERR_TOO_MANY_REDIRECTS. Ni
+   * entrar ni cerrar sesión, porque `/login` también echa a quien ya tiene
+   * una. Ahora cae en una pantalla que dice qué falta y deja salir.
+   */
+  test("el profesional sin ficha entra a una pantalla que explica, no a un ciclo", async ({
+    page,
+  }) => {
+    await clicConEfecto(
+      () => page.getByRole("button", { name: "Nuevo usuario" }).click(),
+      () => expect(page.getByRole("dialog")).toBeVisible(),
+    );
+
+    await page.getByLabel("Nombre completo").fill("Ana Sofía Treviño");
+    await page.getByLabel("Correo").fill("ana.trevino@saludvital.mx");
+    await page.getByLabel("Contraseña inicial").fill("ClaveTemporal2026");
+    await page.getByRole("checkbox", { name: "Profesional", exact: true }).click();
+
+    await clicConEfecto(
+      () => page.getByRole("button", { name: "Guardar" }).click(),
+      () => esperarToast(page, "Usuario creado"),
+    );
+
+    await cerrarSesion(page);
+    await page.goto("/login");
+    await page.getByLabel("Correo o teléfono").fill("ana.trevino@saludvital.mx");
+    await page.getByLabel("Contraseña").fill("ClaveTemporal2026");
+    await page.getByRole("button", { name: "Entrar" }).click();
+
+    await page.waitForURL(/\/sin-acceso/);
+    await expect(page.getByText(/todavía no tiene ficha/)).toBeVisible();
+    await expect(page.getByText("ana.trevino@saludvital.mx")).toBeVisible();
+
+    // Y la salida funciona: ahí estaba lo peor del ciclo.
+    await clicConEfecto(
+      () => page.getByRole("button", { name: "Cerrar sesión" }).click(),
+      () => page.waitForURL(/\/login/),
+    );
+  });
+
   test("no se puede quitar la superadministración a uno mismo", async ({ page }) => {
     await clicConEfecto(
       () => fila(page, CUENTAS.superadmin).getByRole("button", { name: "Editar" }).click(),

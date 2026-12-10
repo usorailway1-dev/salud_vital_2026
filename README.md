@@ -288,6 +288,30 @@ reclame un folio ya emitido.
 
 ---
 
+## Dar de alta a un profesional son dos pasos
+
+En **Usuarios y catálogos** primero se crea el usuario con el rol
+*Profesional*, en la pestaña **Usuarios**, y después su ficha —especialidad,
+cédula y agenda semanal— en **Profesionales**. Tiene que ser en ese orden,
+porque la ficha se cuelga de una cuenta que ya exista.
+
+Entre un paso y el otro la cuenta existe y puede iniciar sesión, pero el
+portal profesional todavía no la deja entrar: sin ficha no hay especialidad
+con la que abrir un expediente. Quien entre así cae en **`/sin-acceso`**, una
+pantalla que dice qué falta y ofrece cerrar sesión; en cuanto se guarda la
+ficha, esa misma pantalla lo manda a su portal.
+
+Es la única pantalla del sistema que no redirige a ningún lado teniendo
+sesión, y existe porque el resto sí lo hace: antes, un profesional sin ficha
+rebotaba entre `/` y `/pro` hasta que el navegador cortaba con
+`ERR_TOO_MANY_REDIRECTS`, sin poder entrar **ni cerrar sesión**. Está contado
+en `DECISIONES.md` §4.14.
+
+**Si alguien se quedó atrapado antes de este arreglo**, se sale borrando las
+cookies del sitio o abriendo una ventana privada.
+
+---
+
 ## Plantillas de rutina de Fisioterapia
 
 El fisioterapeuta ya no arma cada rutina desde cero. En el expediente, pestaña

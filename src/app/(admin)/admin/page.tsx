@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 
-import { getCurrentUser, homePathFor } from "@/lib/auth";
-import { allowedAdminAreas } from "@/server/queries/admin";
+import { getCurrentUser } from "@/lib/auth";
+import { adminFallback, allowedAdminAreas } from "@/server/queries/admin";
 
 export const dynamic = "force-dynamic";
 
@@ -11,7 +11,7 @@ export default async function AdminIndexPage() {
   if (!user) redirect("/login");
 
   const areas = allowedAdminAreas(user);
-  if (areas.length === 0) redirect(homePathFor(user.roles));
+  if (areas.length === 0) redirect(adminFallback(user));
 
   redirect(`/admin/${areas[0]}`);
 }

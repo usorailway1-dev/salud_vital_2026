@@ -1,11 +1,12 @@
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 
-import { getCurrentUser, homePathFor } from "@/lib/auth";
+import { getCurrentUser } from "@/lib/auth";
 import { ROLE_LABEL } from "@/lib/enums";
 import { AdminSidebar, type AdminNavItem } from "@/components/admin/sidebar";
 import {
   ADMIN_AREA_LABEL,
+  adminFallback,
   allowedAdminAreas,
   getActiveBranch,
 } from "@/server/queries/admin";
@@ -26,7 +27,7 @@ export default async function AdminLayout({
   if (!user) redirect("/login");
 
   const areas = allowedAdminAreas(user);
-  if (areas.length === 0) redirect(homePathFor(user.roles));
+  if (areas.length === 0) redirect(adminFallback(user));
 
   const { branches, active } = await getActiveBranch(user);
 

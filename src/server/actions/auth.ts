@@ -7,7 +7,6 @@ import {
   attemptLogin,
   destroySession,
   createSession,
-  homePathFor,
 } from "@/lib/auth";
 import { audit } from "@/lib/audit";
 import { randomToken } from "@/lib/crypto";
@@ -43,7 +42,13 @@ export async function loginAction(
     entityId: result.user.id,
   });
 
-  redirect(homePathFor(result.user.roles));
+  /*
+   * A la raíz, que es quien sabe resolver el destino: aquí solo tenemos el id
+   * y los roles de quien acaba de entrar, y el rol no basta para elegir —un
+   * profesional sin ficha no puede abrir `/pro`—. Un salto de más, y una sola
+   * regla en todo el sistema en vez de dos que se pueden desincronizar.
+   */
+  redirect("/");
 }
 
 export async function logoutAction() {

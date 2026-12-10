@@ -4,7 +4,12 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { prisma } from "@/lib/db";
-import { getCurrentUser, type SessionUser } from "@/lib/auth";
+import {
+  getCurrentUser,
+  homePathFor,
+  SIN_ACCESO,
+  type SessionUser,
+} from "@/lib/auth";
 import { actorOf } from "@/lib/access";
 import { can, type AdminResource } from "@/lib/permissions";
 import { BLOCKING_STATUSES } from "@/lib/scheduling";
@@ -102,6 +107,17 @@ export const ADMIN_AREA_LABEL: Record<AdminArea, string> = {
 /** Áreas que el usuario puede leer, en el orden del menú. */
 export function allowedAdminAreas(user: SessionUser): AdminArea[] {
   return ADMIN_AREA_ORDER.filter((area) => canAdmin(user, "admin:read", area));
+}
+
+/**
+ * A dónde sale quien entra al panel sin poder leer ninguna área.
+ *
+ * Su inicio, salvo que su inicio sea otra vez el panel: sin áreas legibles,
+ * cualquier `/admin/…` lo devolvería aquí y el rebote no terminaría nunca.
+ */
+export function adminFallback(user: SessionUser): string {
+  const destino = homePathFor(user);
+  return destino && !destino.startsWith("/admin") ? destino : SIN_ACCESO;
 }
 
 export type BranchOption = { id: string; name: string; address: string };

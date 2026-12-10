@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentUser, homePathFor, SIN_ACCESO } from "@/lib/auth";
 import { SPECIALTY_LABEL } from "@/lib/enums";
 import { ProSidebar } from "@/components/pro/sidebar";
 import { getProShell } from "@/server/queries/pro";
@@ -16,7 +16,7 @@ export const dynamic = "force-dynamic";
 export default async function ProLayout({ children }: { children: ReactNode }) {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
-  if (!user.professional) redirect("/");
+  if (!user.professional) redirect(homePathFor(user) ?? SIN_ACCESO);
 
   const shell = await getProShell(user);
 

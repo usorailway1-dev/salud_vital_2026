@@ -581,3 +581,41 @@ La prueba de extremo a extremo no mira la pantalla: carga una plantilla del
 catálogo, envía la rutina, descarga el PDF y cuenta sus objetos imagen, que
 deben ser tantos como ejercicios. Un `<Image>` que no encuentra sus bytes no
 deja rastro ni error, y una hoja sin dibujos se vería perfectamente bien.
+
+### 4.14 Una entrada que rebota necesita a dónde rebotar
+
+`/` mandaba al usuario a su entrada según el rol, y cada entrada devolvía a
+`/` a quien no cumpliera sus requisitos. Las dos reglas son razonables por
+separado y juntas son un ciclo: un profesional con el rol puesto y la ficha
+todavía sin crear iba `/` → `/pro` → `/` hasta que el navegador cortaba con
+ERR_TOO_MANY_REDIRECTS.
+
+Lo peor no era no entrar, era no poder salir. `/login` también redirige a
+quien ya tiene sesión, así que la cuenta quedaba atrapada: la única salida
+era borrar las cookies del sitio a mano.
+
+El hueco aparece porque el alta de un profesional son dos pasos —el usuario
+con su rol en **Personal**, la ficha con especialidad, cédula y agenda en
+**Profesionales**— y entre uno y otro la cuenta ya existe y ya puede iniciar
+sesión. No es un estado inválido: es un alta a medias, que es justo lo que la
+app tenía que saber decir.
+
+La corrección es que nadie prometa un destino que otra pantalla va a
+rechazar. `homePathFor` pasó de recibir los roles a recibir al usuario, y de
+devolver siempre una ruta a devolver `null`: `/app` pide expediente y `/pro`
+pide ficha, y el rol no los garantiza. Cuando no hay destino, se va a
+`/sin-acceso`, la única pantalla del sistema que no redirige a ningún lado
+teniendo sesión —existe precisamente porque el resto sí lo hace—: dice qué
+falta y ofrece cerrar sesión. En cuanto administración completa la ficha, esa
+misma pantalla manda al usuario a su entrada, así que nadie tiene que
+acordarse de la URL.
+
+La regla salió a [`lib/landing.ts`](src/lib/landing.ts), sin base de datos y
+sin `server-only`, por lo mismo que `policies.ts` y `permissions.ts`: es pura
+y conviene poder probarla sola. Equivocarse aquí no da un error visible en
+ningún lado, da un ciclo, y la prueba unitaria cubre el caso que lo abría
+—rol sin ficha— además de comprobar que ningún destino posible es `/`.
+
+Y `loginAction` dejó de elegir destino: redirige a `/` y deja que decida la
+raíz. Tenía a la mano el id y los roles, no al usuario completo, y mantener
+dos copias de la misma regla es cómo vuelven estos ciclos.

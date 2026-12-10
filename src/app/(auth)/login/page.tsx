@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getCurrentUser, homePathFor } from "@/lib/auth";
+import { getCurrentUser, homePathFor, SIN_ACCESO } from "@/lib/auth";
 import { LoginForm } from "./login-form";
 import { DemoAccounts } from "./demo-accounts";
 
@@ -8,7 +8,7 @@ export const metadata = { title: "Iniciar sesión · Salud Vital" };
 
 export default async function LoginPage() {
   const user = await getCurrentUser();
-  if (user) redirect(homePathFor(user.roles));
+  if (user) redirect(homePathFor(user) ?? SIN_ACCESO);
 
   return (
     <div className="animate-[var(--animate-enter)] space-y-5">
