@@ -336,14 +336,16 @@ Las imágenes que acompañan a los ejercicios importados son **dibujos generados
 y nadie los ha revisado**. Varios no representan el movimiento: el de «rotación
 del cuello a la derecha» es una cara mirando al frente.
 
-Por eso van marcadas como `PROVISIONAL` y el aviso aparece en los tres sitios
-donde alguien podría confiarse:
+Por eso van marcadas como `PROVISIONAL` y el aviso aparece en los cuatro
+sitios donde alguien podría confiarse:
 
 - al armar la rutina, el fisioterapeuta ve cuántos ejercicios la llevan;
 - en el catálogo de Configuración hay un filtro **Sin validar (n)** que es la
   lista de trabajo para sustituirlas;
 - el paciente lee, pegado a la ilustración, que es orientativa y que se guíe
-  por las indicaciones escritas.
+  por las indicaciones escritas;
+- la hoja impresa repite el aviso al pie, porque sale de la clínica y se queda
+  en casa del paciente sin nadie que lo matice.
 
 Al subir material propio desde Configuración el ejercicio deja de estar
 marcado. **Antes de enseñar la app a un paciente real hay que sustituir al
@@ -377,7 +379,20 @@ Profesionales** (mínimo 4 caracteres; el servidor rechaza el alta sin ella) y
 se imprime en la receta, en las indicaciones y en la rutina de ejercicios, en
 el bloque del profesional y otra vez en el pie junto a la firma electrónica.
 
-### Dos decisiones que conviene conocer
+### La rutina se imprime con dibujos
+
+Cada ejercicio de la hoja lleva su ilustración junto a las indicaciones: el
+paciente la hace en casa sin nadie delante y sin la app a mano, y un párrafo
+describiendo una postura no sustituye a verla. La imagen se lee del
+almacenamiento y viaja dentro del PDF; no es un enlace, así que la hoja
+funciona impresa y sin conexión.
+
+Cuando un ejercicio no tiene imagen —los cinco de demostración solo traen
+video, y una subida en WebP no se puede dibujar en un PDF— el hueco se imprime
+igual y dice **«Sin ilustración»**. En blanco parecería que ese ejercicio no
+lleva dibujo; el hueco visible es lo que empuja a completar el catálogo.
+
+### Dos decisiones más que conviene conocer
 
 **La rutina se imprime como está guardada, no como está en pantalla.** El botón
 solo aparece cuando hay una rutina enviada: si el fisioterapeuta acaba de mover

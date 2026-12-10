@@ -216,6 +216,55 @@ test.describe("guardar como plantilla", () => {
   });
 });
 
+test.describe("la hoja impresa", () => {
+  test.beforeAll(resembrar);
+
+  /**
+   * El fisio entrega la rutina en papel y el paciente la hace en su casa sin
+   * nadie delante: la hoja lleva el dibujo de cada movimiento, no solo su
+   * descripción.
+   *
+   * Se cuentan los objetos imagen del PDF en vez de mirar la pantalla: lo
+   * que importa es que el dibujo viaje dentro del archivo que se imprime, y
+   * un `<Image>` que no encuentra sus bytes no deja rastro ni error.
+   */
+  test("lleva una ilustración por ejercicio", async ({ page }) => {
+    await iniciarSesion(page, CUENTAS.fisio, /\/pro$/);
+    await abrirEjercicios(page);
+
+    await clicConEfecto(
+      () => page.getByRole("button", { name: "Partir de una plantilla" }).click(),
+      () => expect(dialogo(page).getByText("Escoliosis", { exact: true })).toBeVisible(),
+    );
+    await clicConEfecto(
+      () => dialogo(page).getByText("Escoliosis", { exact: true }).click(),
+      () => esperarToast(page, /cargada/),
+    );
+    const cuantos = await filas(page).count();
+    expect(cuantos).toBeGreaterThan(0);
+
+    await clicConEfecto(
+      () => page.getByRole("button", { name: "Enviar rutina a la app" }).click(),
+      () =>
+        expect(
+          page.getByRole("tabpanel").getByText(/Rutina actualizada/),
+        ).toBeVisible({ timeout: 8_000 }),
+    );
+
+    const enlace = page.getByRole("link", { name: "Imprimir rutina" });
+    const url = await enlace.getAttribute("href");
+    const res = await page.request.get(url!);
+    expect(res.status()).toBe(200);
+
+    const pdf = (await res.body()).toString("latin1");
+    const imagenes = pdf.split("/Subtype /Image").length - 1;
+    expect(
+      imagenes,
+      "cada ejercicio de la plantilla trae ilustración del catálogo",
+    ).toBe(cuantos);
+  });
+});
+
 test.describe("ilustraciones sin validar", () => {
   test.beforeAll(resembrar);
 

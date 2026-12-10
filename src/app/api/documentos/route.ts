@@ -19,6 +19,7 @@ import {
   renderReceiptPdf,
   renderRoutinePdf,
   type ClinicIdentity,
+  type ExerciseImage,
 } from "@/server/pdf/documents";
 
 export const dynamic = "force-dynamic";
@@ -361,6 +362,39 @@ async function receipt(id: string, user: User) {
   return pdfResponse(buffer, `comprobante-${appointment.folio}.pdf`);
 }
 
+/**
+ * Lee la ilustración de un ejercicio para incrustarla en el PDF.
+ *
+ * El formato se deduce de los primeros bytes y no de la extensión de la
+ * clave: lo que decide si el documento se puede dibujar es el contenido, y
+ * una clave mal nombrada reventaría la generación entera de la hoja.
+ *
+ * `@react-pdf` solo dibuja PNG y JPEG. El sistema admite además WebP en las
+ * subidas (`ALLOWED_MIME`), así que ese caso existe y se trata como "sin
+ * ilustración" en vez de romper la descarga: la rutina es lo que el paciente
+ * se lleva a casa y vale más sin un dibujo que no salir.
+ *
+ * Lo mismo con el archivo que falta. En producción el almacenamiento vive en
+ * un volumen y la base en otro archivo del mismo volumen, pero un respaldo
+ * restaurado a medias puede dejar la clave apuntando a nada.
+ */
+async function exerciseImage(
+  key: string | null,
+): Promise<ExerciseImage | null> {
+  if (!key) return null;
+  try {
+    const data = await storage.get(key);
+    if (data.length > 4 && data.readUInt32BE(0) === 0x89504e47) {
+      return { data, format: "png" };
+    }
+    if (data.length > 3 && data[0] === 0xff && data[1] === 0xd8) {
+      return { data, format: "jpg" };
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
 
 /**
  * Rutina de ejercicios en papel (spec §8.2).
@@ -425,7 +459,7 @@ async function routine(id: string, user: User) {
 
   const firma = cita?.professional ?? propio;
 
-  const [clinic, provisionales] = await Promise.all([
+  const [clinic, provisionales, imagenes] = await Promise.all([
     clinicIdentity(),
     prisma.exercise.count({
       where: {
@@ -433,6 +467,9 @@ async function routine(id: string, user: User) {
         id: { in: program.exercises.map((item) => item.exerciseId) },
       },
     }),
+    Promise.all(
+      program.exercises.map((item) => exerciseImage(item.exercise.imageKey)),
+    ),
   ]);
 
   const buffer = await renderRoutinePdf({
@@ -452,7 +489,7 @@ async function routine(id: string, user: User) {
       : "Fisioterapia · Salud Vital",
     specialty: firma?.subspecialty ?? "Fisioterapia",
     cedula: firma?.cedula ?? "—",
-    exercises: program.exercises.map((item) => ({
+    exercises: program.exercises.map((item, index) => ({
       name: item.exercise.name,
       sets: item.sets,
       repsOrTime: item.repsOrTime,
@@ -461,6 +498,7 @@ async function routine(id: string, user: User) {
       side: item.side,
       notes: item.notes,
       instructions: item.exercise.instructions,
+      image: imagenes[index] ?? null,
     })),
     hasProvisionalMedia: provisionales > 0,
     clinic,

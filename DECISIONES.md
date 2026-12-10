@@ -549,3 +549,35 @@ aquí aunque §9.8 los mencione. Ya tienen su catálogo en `/admin/farmacia`,
 junto a la cola de pedidos y las existencias, que es donde los toca a diario
 quien los surte. Duplicarlos habría significado dos sitios donde cambiar un
 precio; la pestaña de Servicios enlaza allá en vez de repetirlo.
+
+### 4.13 La ilustración viaja dentro del PDF, no como enlace
+
+La hoja de ejercicios es lo que el paciente se lleva a casa, y ahí no hay app
+ni conexión. Así que el dibujo no puede ser una URL firmada que el visor vaya
+a buscar —caducan a los cinco minutos y en papel no hay nada que buscar—: se
+leen los bytes del almacenamiento y se incrustan en el documento.
+
+Eso obliga a resolver tres cosas que una `<img>` del navegador perdona:
+
+- **El formato se deduce de los primeros bytes**, no de la extensión de la
+  clave. `@react-pdf` solo dibuja PNG y JPEG, y el sistema admite además WebP
+  en las subidas (`ALLOWED_MIME`): una clave mal nombrada reventaría la
+  generación entera de la hoja.
+- **Un dibujo que falta no tumba la descarga.** Sin imagen, con el archivo
+  perdido o con un formato que no se puede dibujar, ese ejercicio sale con su
+  hueco y el resto de la rutina se imprime. La hoja vale más sin un dibujo que
+  sin salir.
+- **El hueco se imprime y dice que falta.** Dejarlo en blanco haría pensar que
+  ese ejercicio no lleva ilustración. Es la misma idea que el filtro «Sin
+  validar» del catálogo: lo que no se ve no se sustituye.
+
+La caja mide siempre 108 × 81 pt aunque el dibujo falte o venga con otra
+proporción, para que la columna de texto arranque a la misma altura en todas
+las filas. De los 524 pt útiles de la página se lleva 108; las casillas de los
+días, 123; y quedan unos 255 para el texto, donde entran en cuatro renglones
+las indicaciones más largas del catálogo.
+
+La prueba de extremo a extremo no mira la pantalla: carga una plantilla del
+catálogo, envía la rutina, descarga el PDF y cuenta sus objetos imagen, que
+deben ser tantos como ejercicios. Un `<Image>` que no encuentra sus bytes no
+deja rastro ni error, y una hoja sin dibujos se vería perfectamente bien.

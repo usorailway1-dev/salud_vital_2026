@@ -3,6 +3,12 @@ import "server-only";
 import {
   Circle,
   Document,
+  /*
+   * Con su nombre propio chocaría con el `Image` de Next, que la regla
+   * `jsx-a11y/alt-text` da por una imagen de HTML y reclama un `alt` que
+   * este componente no tiene: lo suyo es dibujar en el PDF.
+   */
+  Image as PdfImage,
   Page,
   Path,
   Rect,
@@ -92,6 +98,34 @@ const styles = StyleSheet.create({
     fontSize: 9,
     fontFamily: "Helvetica-Bold",
     color: NAVY,
+  },
+  /*
+   * Ilustración del ejercicio. La caja mide siempre lo mismo —108 × 81, la
+   * proporción 4:3 del catálogo— aunque el dibujo falte o venga de otra
+   * forma: así la columna de texto arranca a la misma altura en todas las
+   * filas y la hoja no se escalona.
+   *
+   * De los 524 pt útiles de la página, la ilustración se lleva 108 y las
+   * casillas de los días 123; quedan unos 255 para el texto, que es donde
+   * entran las indicaciones más largas del catálogo en cuatro renglones.
+   */
+  thumb: {
+    width: 108,
+    height: 81,
+    borderWidth: 0.5,
+    borderColor: LINE,
+    borderRadius: 3,
+    backgroundColor: "#FFFFFF",
+    alignItems: "center",
+    justifyContent: "center",
+    padding: 2,
+  },
+  thumbImage: { width: "100%", height: "100%", objectFit: "contain" },
+  thumbEmpty: {
+    fontSize: 6.5,
+    color: MUTED,
+    textAlign: "center",
+    paddingHorizontal: 3,
   },
   /* Casillas para marcar los días en papel. */
   checkRow: { flexDirection: "row", gap: 3, paddingTop: 2 },
@@ -668,6 +702,12 @@ export function renderReceiptPdf(input: ReceiptPdfInput) {
 
 // ------------------------------------------------- Rutina de Fisioterapia
 
+/**
+ * Imagen lista para incrustar: los únicos dos formatos que `@react-pdf`
+ * sabe dibujar. El WebP que admite el resto del sistema no entra aquí.
+ */
+export type ExerciseImage = { data: Buffer; format: "png" | "jpg" };
+
 export type RoutinePdfInput = {
   folio: string;
   issuedAt: Date;
@@ -692,6 +732,17 @@ export type RoutinePdfInput = {
     side: string | null;
     notes: string | null;
     instructions: string;
+    /**
+     * Ilustración del movimiento, ya leída del almacenamiento. Llega como
+     * bytes y no como ruta ni URL porque `@react-pdf` se ejecuta en el
+     * servidor sin sesión: pedirse a sí mismo la URL firmada sería una
+     * petición HTTP de ida y vuelta por ejercicio, y las claves del
+     * almacenamiento no son rutas públicas.
+     *
+     * `null` cuando el ejercicio no tiene imagen, cuando el archivo ya no
+     * está o cuando el formato no es imprimible.
+     */
+    image: ExerciseImage | null;
   }[];
   /** Hay ilustraciones del catálogo importado sin revisar por la clínica. */
   hasProvisionalMedia: boolean;
@@ -702,8 +753,14 @@ export type RoutinePdfInput = {
  * Rutina de ejercicios para llevarse a casa (spec §8.2).
  *
  * El paciente la hace sin nadie delante, así que la hoja lleva las
- * indicaciones completas de cada ejercicio y no solo la dosis: en papel no hay
- * vídeo al que recurrir cuando se le olvide cómo era el movimiento.
+ * indicaciones completas de cada ejercicio y no solo la dosis, y la
+ * ilustración del movimiento junto a cada uno: en papel no hay vídeo al que
+ * recurrir cuando se le olvide cómo era, y un párrafo describiendo una
+ * postura no sustituye a verla.
+ *
+ * Cuando un ejercicio no tiene imagen, su hueco se imprime igual y dice que
+ * falta. Dejarlo en blanco haría pensar que el ejercicio no lleva dibujo, y
+ * el hueco visible es lo que empuja a la clínica a completar el catálogo.
  *
  * Las casillas de los días se imprimen a propósito. Es lo que la clínica hacía
  * en papel y lo que consigue que la hoja se use en vez de acabar en un cajón;
@@ -755,6 +812,13 @@ function RoutineDoc(props: RoutinePdfInput) {
         {props.exercises.map((exercise, index) => (
           <View key={index} style={styles.item} wrap={false}>
             <Text style={styles.itemIndex}>{index + 1}.</Text>
+            <View style={styles.thumb}>
+              {exercise.image ? (
+                <PdfImage style={styles.thumbImage} src={exercise.image} />
+              ) : (
+                <Text style={styles.thumbEmpty}>Sin ilustración</Text>
+              )}
+            </View>
             <View style={styles.itemBody}>
               <Text style={styles.itemName}>{exercise.name}</Text>
               <Text style={styles.itemDose}>{doseLine(exercise)}</Text>
@@ -780,7 +844,7 @@ function RoutineDoc(props: RoutinePdfInput) {
           duele, detente y avísale a tu fisioterapeuta antes de la siguiente
           sesión: el dolor no forma parte del ejercicio.
           {props.hasProvisionalMedia
-            ? " Las ilustraciones de la app son orientativas y están pendientes de revisión: guíate por estas indicaciones."
+            ? " Las ilustraciones de esta hoja son orientativas y están pendientes de revisión: guíate por las indicaciones escritas."
             : ""}
         </Text>
 
